@@ -2,9 +2,28 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tailored</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/app.js"></script>
 </head>
 <body>
-<main><h1>Tailored</h1></main>
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="#resume">Tailored</a>
+        <nav aria-label="Principal">
+            <a href="#resume" data-page="resume">Currículo</a>
+            <a href="#jobs" data-page="jobs">Vagas</a>
+            <a href="#generated" data-page="generated">Gerados</a>
+            <a href="#connect" data-page="connect">Conectar ao Claude</a>
+        </nav>
+        <a class="api-link" href="/api/docs" target="_blank" rel="noopener">Documentação da API</a>
+    </aside>
+    <main id="view" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
