@@ -1,0 +1,55 @@
+name: tailored
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tailored
+      POSTGRES_USER: tailored
+      POSTGRES_PASSWORD: tailored
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tailored -d tailored"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      TAILORED_DATABASE_URL: postgresql+psycopg://tailored:tailored@postgres:5432/tailored
+    ports:
+      - "8000:8000"
+    volumes:
+      - pdf-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: dev
+    environment:
+      TAILORED_DATABASE_URL: postgresql+psycopg://tailored:tailored@postgres:5432/tailored_test
+      TAILORED_STORAGE_DIR: /tmp/tailored
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./migrations:/app/migrations
+      - ./scripts:/app/scripts
+      - ./pyproject.toml:/app/pyproject.toml
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  pdf-data:

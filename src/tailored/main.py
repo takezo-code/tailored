@@ -1,0 +1,29 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from tailored.errors import install_error_handlers
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Tailored API",
+        version="0.1.0",
+        description="Adapta um currículo para uma vaga e gera um PDF pronto para ATS.",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+    )
+    install_error_handlers(app)
+
+    @app.get("/api/health", tags=["health"])
+    def health() -> dict[str, str]:
+        return {"status": "UP"}
+
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+    return app
+
+
+app = create_app()
