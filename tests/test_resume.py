@@ -1,0 +1,55 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
+
+from tailored.resumes.models import BaseResume
+from tests.factories import pdf_with_text, resume_payload
+
+
+@pytest.fixture(autouse=True)
+def no_resume(session: Session) -> None:
+    session.execute(delete(BaseResume))
+
+
+def test_resume_starts_empty(client: TestClient) -> None:
+    response = client.get("/api/resume")
+
+    assert response.status_code == 200
+    assert response.json() == {"content": None, "sourceText": None, "updatedAt": None}
+
+
+def test_saves_and_reads_the_base_resume(client: TestClient) -> None:
+    saved = client.put("/api/resume", json=resume_payload())
+
+    assert saved.status_code == 200
+    body = client.get("/api/resume").json()
+    assert body["content"]["name"] == "Ana Souza"
+    assert body["content"]["experiences"][0]["company"] == "Acme"
+    assert body["updatedAt"] is not None
+
+
+def test_rejects_resume_without_name(client: TestClient) -> None:
+    response = client.put("/api/resume", json=resume_payload(name=""))
+
+    assert response.status_code == 400
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json()["errors"] == {"name": "Não pode ficar vazio"}
+
+
+def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
+    files = {"file": ("cv.pdf", pdf_with_text("Ana Souza, desenvolvedora Python"), "application/pdf")}
+
+    response = client.post("/api/resume/source", files=files)
+
+    assert response.status_code == 200
+    assert "desenvolvedora Python" in response.json()["sourceText"]
+
+
+def test_rejects_a_file_that_is_not_a_pdf(client: TestClient) -> None:
+    files = {"file": ("cv.txt", b"plain text", "text/plain")}
+
+    response = client.post("/api/resume/source", files=files)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Envie o currículo em PDF"
