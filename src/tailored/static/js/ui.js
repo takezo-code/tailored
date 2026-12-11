@@ -2,7 +2,10 @@ import { ApiError } from './api.js';
 
 const dateTime = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+const compactDateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
 export const formatDateTime = iso => dateTime.format(new Date(iso));
+export const formatCompactDateTime = iso => compactDateTime.format(new Date(iso));
 export const LANGUAGES = { pt: 'Português', en: 'Inglês' };
 
 export function h(tag, attributes = {}, ...children) {

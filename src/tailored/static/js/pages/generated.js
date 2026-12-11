@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { confirmDialog, emptyState, formatDateTime, h, LANGUAGES, pageHead, runAction, scoreBadge } from '../ui.js';
+import { confirmDialog, emptyState, formatCompactDateTime, h, LANGUAGES, pageHead, runAction, scoreBadge } from '../ui.js';
 
 function row(document, refresh) {
     const improved = document.scoreAfter - document.scoreBefore;
@@ -11,8 +11,8 @@ function row(document, refresh) {
         h('td', {}, h('span', { class: 'scores' }, scoreBadge(document.scoreBefore), h('span', { 'aria-hidden': 'true' }, '→'), scoreBadge(document.scoreAfter)),
             improved > 0 ? h('small', { class: 'gain' }, `+${improved} pontos`) : null),
         h('td', { class: 'wrap terms-cell' }, document.missingTerms.length ? document.missingTerms.slice(0, 6).join(', ') : 'Nenhum'),
-        h('td', {}, formatDateTime(document.createdAt)),
-        h('td', { class: 'row-actions' },
+        h('td', {}, formatCompactDateTime(document.createdAt)),
+        h('td', {}, h('div', { class: 'row-actions' },
             h('a', { class: 'button small primary', href: document.downloadUrl, download: document.fileName }, 'Baixar PDF'),
             h('button', {
                 type: 'button', class: 'link danger',
@@ -25,7 +25,7 @@ function row(document, refresh) {
                         refresh();
                     }
                 },
-            }, 'Excluir')));
+            }, 'Excluir'))));
 }
 
 export async function render(view, { refresh }) {

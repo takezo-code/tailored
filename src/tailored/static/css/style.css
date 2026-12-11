@@ -530,7 +530,7 @@ tbody tr:last-child td {
 }
 
 .terms-cell {
-    min-width: 200px;
+    min-width: 180px;
     color: var(--muted);
     font-size: 0.88rem;
 }
