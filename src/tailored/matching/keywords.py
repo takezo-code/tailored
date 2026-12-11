@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from tailored.matching.stopwords import STOPWORDS
 
-TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9+#.]*[A-Za-z0-9+#]|[A-Za-z0-9]")
+TOKEN = re.compile(r"[^\W_][\w+#.]*[\w+#]|[^\W_]")
 SENTENCE_BREAK = set(".!?:;\n•*-(\u2013")
 SINGLE_LETTER_TERMS = {"c", "r"}
 TECHNICAL_WEIGHT = 2
@@ -32,14 +32,13 @@ def strip_accents(text: str) -> str:
 
 
 def tokens(text: str) -> list[tuple[str, str, bool]]:
-    plain = strip_accents(text)
     found = []
-    for match in TOKEN.finditer(plain):
+    for match in TOKEN.finditer(text):
         label = match.group()
-        key = label.lower()
+        key = strip_accents(label.lower())
         if not is_candidate(key):
             continue
-        found.append((key, label, is_technical(label, starts_sentence(plain, match.start()))))
+        found.append((key, label, is_technical(label, starts_sentence(text, match.start()))))
     return found
 
 

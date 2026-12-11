@@ -51,6 +51,13 @@ def test_scores_by_weight_and_lists_missing_terms_by_importance() -> None:
     assert result.missing == ["AWS"]
 
 
+def test_keeps_accents_in_labels_but_matches_without_them() -> None:
+    terms = extract_terms("Vaga para Sênior em Integração")
+
+    assert [term.label for term in terms] == ["Sênior", "Integração"]
+    assert score("senior integracao", terms).score == 100
+
+
 def test_a_job_without_terms_scores_zero() -> None:
     assert score("Python", []).score == 0
 
