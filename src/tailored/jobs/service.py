@@ -1,11 +1,12 @@
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from tailored.database import get_session
-from tailored.errors import InvalidRequestError, NotFoundError
+from tailored.documents.models import GeneratedResume
+from tailored.errors import BusinessRuleError, InvalidRequestError, NotFoundError
 from tailored.jobs.models import JobPosting, JobSource
 from tailored.jobs.ocr import image_to_text
 from tailored.jobs.schemas import MAX_DESCRIPTION, JobPostingRequest
@@ -35,7 +36,10 @@ class JobPostingService:
         return self._create(title, company, description, JobSource.IMAGE)
 
     def delete(self, job_id: int) -> None:
-        self.session.delete(self.get(job_id))
+        job = self.get(job_id)
+        if self.session.scalar(select(exists().where(GeneratedResume.job_posting_id == job_id))):
+            raise BusinessRuleError("A vaga tem currículos gerados. Exclua esses currículos antes da vaga")
+        self.session.delete(job)
         self.session.commit()
 
     def _create(self, title: str, company: str | None, description: str, source: JobSource) -> JobPosting:

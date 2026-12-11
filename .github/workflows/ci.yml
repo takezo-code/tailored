@@ -24,7 +24,6 @@ jobs:
           --health-retries 10
     env:
       TAILORED_DATABASE_URL: postgresql+psycopg://tailored:tailored@localhost:5432/tailored_test
-      TAILORED_STORAGE_DIR: /tmp/tailored
     steps:
       - uses: actions/checkout@v4
 

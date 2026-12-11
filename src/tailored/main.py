@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from tailored.documents.router import router as document_router
 from tailored.errors import install_error_handlers
 from tailored.jobs.router import router as job_router
 from tailored.matching.router import router as matching_router
@@ -23,6 +24,7 @@ def create_app() -> FastAPI:
     app.include_router(resume_router)
     app.include_router(job_router)
     app.include_router(matching_router)
+    app.include_router(document_router)
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict[str, str]:

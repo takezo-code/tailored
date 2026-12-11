@@ -38,12 +38,8 @@ RUN pip install .
 COPY alembic.ini ./
 COPY migrations ./migrations
 
-RUN useradd --create-home --uid 1001 tailored \
-    && mkdir -p /app/data \
-    && chown -R tailored:tailored /app/data
+RUN useradd --create-home --uid 1001 tailored
 USER tailored
-
-ENV TAILORED_STORAGE_DIR=/app/data
 
 EXPOSE 8000
 
