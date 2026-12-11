@@ -43,7 +43,7 @@ def tokens(text: str) -> list[tuple[str, str, bool]]:
 
 
 def is_candidate(key: str) -> bool:
-    if key in STOPWORDS or key.isdigit():
+    if key in STOPWORDS or not any(char.isalpha() for char in key):
         return False
     return len(key) > 1 or key in SINGLE_LETTER_TERMS
 

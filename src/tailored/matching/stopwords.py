@@ -28,7 +28,8 @@ ENGLISH_WORDS = """
     work working responsibilities responsibility benefit benefits candidate candidates opportunity
     strong good great solid new looking seeking join help build including using use able within
     across based level familiarity understanding hands proven excellent environment culture remote
-    hybrid onsite salary
+    hybrid onsite salary design run running develop developing maintain maintaining behind platform
+    service services building ensure drive support make own owning deliver delivering
 """
 
 STOPWORDS = frozenset(PORTUGUESE_WORDS.split()) | frozenset(ENGLISH_WORDS.split())

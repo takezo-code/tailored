@@ -58,6 +58,10 @@ def test_keeps_accents_in_labels_but_matches_without_them() -> None:
     assert score("senior integracao", terms).score == 100
 
 
+def test_ignores_tokens_without_letters() -> None:
+    assert keys(extract_terms("4+ anos com Python 3.12 e 100% remoto")) == ["python"]
+
+
 def test_a_job_without_terms_scores_zero() -> None:
     assert score("Python", []).score == 0
 
