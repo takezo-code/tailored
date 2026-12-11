@@ -1,5 +1,7 @@
+import io
 from typing import Any
 
+from PIL import Image, ImageDraw, ImageFont
 from weasyprint import HTML
 
 
@@ -29,3 +31,14 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
 def pdf_with_text(text: str) -> bytes:
     pdf: bytes = HTML(string=f"<p>{text}</p>").write_pdf()
     return pdf
+
+
+def image_with_text(lines: list[str]) -> bytes:
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 36)
+    image = Image.new("RGB", (1400, 80 + 60 * len(lines)), "white")
+    draw = ImageDraw.Draw(image)
+    for index, line in enumerate(lines):
+        draw.text((40, 40 + 60 * index), line, fill="black", font=font)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()

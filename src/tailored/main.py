@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from tailored.errors import install_error_handlers
+from tailored.jobs.router import router as job_router
 from tailored.resumes.router import router as resume_router
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -19,6 +20,7 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
     app.include_router(resume_router)
+    app.include_router(job_router)
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict[str, str]:
