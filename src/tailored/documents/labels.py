@@ -15,6 +15,7 @@ LABELS: dict[Language, dict[str, str]] = {
         "languages": "Idiomas",
         "certifications": "Certificações",
         "present": "Atual",
+        "level.native": "Nativo",
     },
     Language.EN: {
         "summary": "Summary",
@@ -30,5 +31,6 @@ LABELS: dict[Language, dict[str, str]] = {
         "languages": "Languages",
         "certifications": "Certifications",
         "present": "Present",
+        "level.native": "Native",
     },
 }

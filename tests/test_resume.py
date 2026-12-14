@@ -67,6 +67,15 @@ def test_rejects_an_unknown_skill_category(client: TestClient) -> None:
     assert response.json()["errors"] == {"skills.magic": "Campo desconhecido"}
 
 
+def test_rejects_a_language_level_outside_the_cefr_scale(client: TestClient) -> None:
+    languages = [{"name": "Inglês", "level": "Fluente"}]
+
+    response = client.put("/api/resume", json=resume_payload(languages=languages))
+
+    assert response.status_code == 400
+    assert response.json()["errors"] == {"languages.0.level": "Valor inválido"}
+
+
 def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
     files = {"file": ("cv.pdf", pdf_with_text("Ana Souza, desenvolvedora Python"), "application/pdf")}
 

@@ -11,6 +11,18 @@ const LINK_KINDS = [
     { kind: 'other', label: 'Outro link', placeholder: 'https://' },
 ];
 
+const LANGUAGE_LEVELS = [
+    ['native', 'Nativo'],
+    ['C2', 'C2 - Proficiente'],
+    ['C1', 'C1 - Avançado'],
+    ['B2', 'B2 - Intermediário superior'],
+    ['B1', 'B1 - Intermediário'],
+    ['A2', 'A2 - Básico'],
+    ['A1', 'A1 - Iniciante'],
+];
+
+const LANGUAGE_NAMES = ['Português', 'Inglês', 'Espanhol', 'Francês', 'Alemão', 'Italiano', 'Japonês', 'Mandarim', 'Coreano', 'Libras'];
+
 const SECTIONS = {
     experiences: {
         legend: 'Experiência',
@@ -28,6 +40,15 @@ const SECTIONS = {
                 hint: 'Uma por linha. Comece com um verbo e traga números quando puder.',
             }],
         ],
+    },
+    languages: {
+        legend: 'Idioma',
+        add: 'Adicionar idioma',
+        remove: 'Remover idioma',
+        rows: [[
+            { key: 'name', label: 'Idioma', placeholder: 'Inglês', list: 'language-names' },
+            { key: 'level', label: 'Nível', type: 'select', options: LANGUAGE_LEVELS },
+        ]],
     },
     education: {
         legend: 'Formação',
@@ -55,7 +76,7 @@ function renderControl(spec, name, value) {
             h('option', { value: optionValue, selected: optionValue === value }, label)));
     }
     const text = spec.type === 'list' ? (value || []).join(', ') : value ?? '';
-    return h('input', { name, value: text, placeholder: spec.placeholder, autocomplete: 'off' });
+    return h('input', { name, value: text, placeholder: spec.placeholder, autocomplete: 'off', list: spec.list });
 }
 
 function readControl(spec, raw) {
@@ -226,10 +247,7 @@ function readContent(form, editors) {
         experiences: editors.experiences.read(),
         education: editors.education.read(),
         skills: editors.skills.read(),
-        languages: lines(value('languages')).map(line => {
-            const [name, ...level] = line.split(/\s+-\s+/);
-            return { name: name.trim(), level: (level.join(' - ') || 'Não informado').trim() };
-        }),
+        languages: editors.languages.read(),
         certifications: lines(value('certifications')),
     };
 }
@@ -265,6 +283,7 @@ export async function render(view, { refresh }) {
         experiences: repeatable('experiences', content.experiences || []),
         education: repeatable('education', content.education || []),
         skills: skillsEditor(content.skills || {}),
+        languages: repeatable('languages', content.languages || []),
     };
     const input = (name, value, attributes = {}) => h('input', { name, value: value ?? '', autocomplete: 'off', ...attributes });
     const textarea = (name, value, rows) => h('textarea', { name, rows }, value ?? '');
@@ -290,10 +309,13 @@ export async function render(view, { refresh }) {
             h('p', { class: 'card-intro' }, 'Clique no que você usa. Se faltar algo, digite no campo da categoria.'),
             editors.skills.node),
         h('section', { class: 'card' },
-            h('h2', {}, 'Idiomas e certificações'),
-            h('div', { class: 'grid two' },
-                field('Idiomas', textarea('languages', (content.languages || []).map(item => `${item.name} - ${item.level}`).join('\n'), 3), 'Um por linha, no formato "Inglês - Intermediário".'),
-                field('Certificações', textarea('certifications', (content.certifications || []).join('\n'), 3), 'Uma por linha.'))),
+            h('h2', {}, 'Idiomas'),
+            h('p', { class: 'card-intro' }, 'Use a escala do Quadro Europeu (CEFR), a mesma que as vagas costumam pedir: B2 para conversar no trabalho, C1 para reuniões e entrevistas sem esforço.'),
+            editors.languages.node,
+            h('datalist', { id: 'language-names' }, LANGUAGE_NAMES.map(name => h('option', { value: name })))),
+        h('section', { class: 'card' },
+            h('h2', {}, 'Certificações'),
+            field('Certificações', textarea('certifications', (content.certifications || []).join('\n'), 3), 'Uma por linha.')),
         h('p', { class: 'form-error', role: 'alert' }),
         h('div', { class: 'form-footer' },
             resume.updatedAt ? h('small', {}, `Salvo em ${formatDateTime(resume.updatedAt)}`) : null,

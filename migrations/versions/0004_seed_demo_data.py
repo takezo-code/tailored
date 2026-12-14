@@ -72,8 +72,8 @@ DEMO_RESUME = {
         "practices": ["REST"],
     },
     "languages": [
-        {"name": "Português", "level": "Nativo"},
-        {"name": "Inglês", "level": "Intermediário"},
+        {"name": "Português", "level": "native"},
+        {"name": "Inglês", "level": "B1"},
     ],
     "certifications": [],
 }

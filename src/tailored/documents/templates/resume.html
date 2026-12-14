@@ -68,7 +68,7 @@
 
 {% if resume.languages %}
 <h2>{{ labels.languages }}</h2>
-<p>{% for item in resume.languages %}{{ item.name }} ({{ item.level }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
+<p>{% for item in resume.languages %}{{ item.name }} ({{ labels["level." ~ item.level] if item.level == "native" else item.level }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
 {% endif %}
 
 {% if resume.certifications %}

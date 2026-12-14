@@ -31,7 +31,7 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
             "databases": ["PostgreSQL"],
             "cloud": ["Docker"],
         },
-        "languages": [{"name": "Inglês", "level": "Intermediário"}],
+        "languages": [{"name": "Português", "level": "native"}, {"name": "Inglês", "level": "B2"}],
     }
     payload.update(overrides)
     return payload

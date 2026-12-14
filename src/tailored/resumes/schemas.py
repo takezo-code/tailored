@@ -44,9 +44,19 @@ class Education(ApiModel):
     end: str | None = Field(default=None, max_length=30)
 
 
+class LanguageLevel(StrEnum):
+    NATIVE = "native"
+    C2 = "C2"
+    C1 = "C1"
+    B2 = "B2"
+    B1 = "B1"
+    A2 = "A2"
+    A1 = "A1"
+
+
 class LanguageSkill(ApiModel):
     name: str = Field(min_length=1, max_length=40)
-    level: str = Field(min_length=1, max_length=40)
+    level: LanguageLevel
 
 
 SkillItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
