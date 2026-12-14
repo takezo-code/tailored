@@ -36,8 +36,8 @@ function readiness(health, resume, jobs) {
         h('h2', {}, 'Antes de começar'),
         h('ul', { class: 'status-list' },
             statusLine(check(health), health
-                ? 'O Tailored está rodando. Para abrir esta tela de novo, use o Tailored.bat, na pasta do projeto.'
-                : 'O Tailored não respondeu. Abra o Tailored.bat de novo.'),
+                ? 'O Tailored está rodando. Para abrir esta tela de novo, use o atalho da pasta launchers, no projeto.'
+                : 'O Tailored não respondeu. Abra o atalho da pasta launchers de novo.'),
             statusLine(check(Boolean(resume?.content || resume?.sourceText)), resume?.content
                 ? 'Seu currículo base está salvo.'
                 : resume?.sourceText
