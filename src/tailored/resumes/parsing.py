@@ -179,7 +179,22 @@ URL = re.compile(
 BULLET = re.compile(r"^[•●▪◦‣∙·*\-\u2013]\s+")
 HEADER_SEPARATORS = re.compile(r"\s+(?:\||·|•)\s+")
 SEPARATORS = re.compile(r"\s+(?:\||\u2013|\u2014|-|@|·|•|at)\s+")
-LOCATION = re.compile(rf"^([A-Za-zÀ-ÿ.' ]+?)\s*(?:,|-|\u2013|/)\s*({'|'.join(STATES)})$")
+STATE_NAMES = (
+    "Acre|Alagoas|Amapá|Amazonas|Bahia|Ceará|Distrito Federal|Espírito Santo|Goiás|Maranhão|"
+    "Mato Grosso do Sul|Mato Grosso|Minas Gerais|Pará|Paraíba|Paraná|Pernambuco|Piauí|Rio de Janeiro|"
+    "Rio Grande do Norte|Rio Grande do Sul|Rondônia|Roraima|Santa Catarina|São Paulo|Sergipe|Tocantins"
+)
+REGION = rf"(?:{'|'.join(STATES)}|{STATE_NAMES}|Brasil|Brazil)"
+LOCATION = re.compile(rf"^([A-Za-zÀ-ÿ.' ]+?)\s*(?:,|-|\u2013|/)\s*({REGION})$")
+CITY_PREFIX = (
+    r"(?:São|Santo|Santa|Porto|Rio|Belo|Campo|Campina|Juiz|Ribeirão|Foz|Feira|Boa|Mogi|Nova|Vila|Duque)"
+)
+TRAILING_LOCATION = re.compile(
+    rf"^(.*?)\s+((?:{CITY_PREFIX}\s(?:d[aeo]s?\s)?)?[A-ZÀ-Ú][\wÀ-ÿ'-]+,\s*{REGION}|"
+    r"remoto|remote|h[ií]brido|hybrid|presencial)$",
+    re.IGNORECASE,
+)
+LONE_BULLET = re.compile(r"^[•●▪◦‣∙·*]$")
 REMOTE = re.compile(r"^(?:remoto|remote|h[ií]brido|hybrid|presencial|on-site)$", re.IGNORECASE)
 COUNTRY = re.compile(r"^[A-Za-zÀ-ÿ.' ]+,\s*(?:brasil|brazil)$", re.IGNORECASE)
 RESULT = re.compile(
@@ -335,11 +350,35 @@ def parts_of(text: str) -> list[str]:
 def location_of(text: str) -> str | None:
     value = clean(text)
     match = LOCATION.match(value)
-    if match:
+    if match and len(match.group(1).split()) <= 4:
         return f"{match.group(1).strip()}, {match.group(2)}"
     if REMOTE.match(value) or COUNTRY.match(value):
         return value
     return None
+
+
+def split_location(text: str) -> tuple[str, str | None]:
+    place = location_of(text)
+    if place:
+        return "", place
+    match = TRAILING_LOCATION.match(clean(text))
+    if match and clean(match.group(1)):
+        return clean(match.group(1)), location_of(match.group(2)) or match.group(2)
+    return text, None
+
+
+def merge_lone_bullets(lines: list[str]) -> list[str]:
+    merged: list[str] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if LONE_BULLET.match(line) and merged and index + 1 < len(lines):
+            merged[-1] = f"• {unbullet(merged[-1])} {lines[index + 1]}"
+            index += 2
+            continue
+        merged.append(line)
+        index += 1
+    return merged
 
 
 def nice_name(text: str) -> str:
@@ -411,6 +450,8 @@ class Block:
 def dated_blocks(lines: list[str]) -> list[Block]:
     blocks = [Block()]
     last_was_detail = False
+    first_dates = find_dates(lines[0]) if lines else None
+    anchored = first_dates is not None and bool(first_dates[2])
     for line in lines:
         current = blocks[-1]
         if is_bullet(line):
@@ -428,18 +469,18 @@ def dated_blocks(lines: list[str]) -> list[Block]:
             current.start, current.end, rest = dates
             current.has_dates = True
             for part in parts_of(rest):
-                place = location_of(part)
+                remainder, place = split_location(part)
                 if place:
                     current.location = place
-                else:
-                    current.headers.append(part)
+                if remainder:
+                    current.headers.append(remainder)
             last_was_detail = False
             continue
         if is_sentence(line):
             current.details.append(line)
             last_was_detail = True
             continue
-        if current.details or (current.has_dates and current.headers):
+        if not anchored and (current.details or (current.has_dates and current.headers)):
             current = Block()
             blocks.append(current)
         current.headers.append(line)
@@ -487,11 +528,11 @@ def header_parts(block: Block) -> list[str]:
     parts: list[str] = []
     for header in block.headers:
         for part in parts_of(header):
-            place = location_of(part)
+            remainder, place = split_location(part)
             if place and block.location is None:
                 block.location = place
-            elif not place:
-                parts.append(part)
+            if remainder:
+                parts.append(remainder)
     return parts
 
 
@@ -719,7 +760,7 @@ def contact_of(header: list[str], text: str) -> tuple[dict[str, Any], str, str]:
 
 
 def parse_resume(text: str) -> tuple[dict[str, Any], list[str]]:
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = merge_lone_bullets([line.strip() for line in text.splitlines() if line.strip()])
     header, sections = split_sections(lines)
     contact, name, headline = contact_of(header, text)
     skills = SkillMatcher()

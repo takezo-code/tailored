@@ -206,3 +206,59 @@ def test_an_unstructured_text_still_returns_an_empty_draft() -> None:
 
     assert draft["experiences"] == []
     assert filled == []
+
+
+LATEX_RESUME = """
+Lucas Moraes
+Desenvolvedor Backend
+lucas.moraes@example.com linkedin.com/in/lucas-moraes-dev github.com/lucasmoraes (92) 99123-4567
+PERFIL PROFISSIONAL
+Graduando em Engenharia de Software, com experiência em APIs REST e testes automatizados.
+EXPERIÊNCIA PROFISSIONAL
+Estagiário em Desenvolvimento de Software 04/2026 – Presente
+Rio Verde Tecnologia | Fábrica de Software da Região Norte Remoto
+Desenvolvo sistemas web para o instituto de previdência do estado utilizando Java, Spring Boot e
+•
+TypeScript.
+Crio testes unitários com JUnit, mantendo a cobertura acima de 85% e aumentando a
+•
+confiabilidade das aplicações.
+Stack: Java, Spring Boot, TypeScript, PostgreSQL, JUnit.
+Estagiário em Desenvolvimento Full Stack 03/2025 – 10/2025
+Companhia de Águas do Amazonas - (Cosama) Manaus, Amazonas
+Desenvolvi um aplicativo para motoristas e um painel administrativo web, substituindo
+•
+processos manuais por fluxos digitais.
+Stack: JavaScript, React, PHP, Laravel.
+FORMAÇÃO ACADÊMICA
+Bacharelado em Engenharia de Software 03/2024 – Presente
+Universidade Federal do Amazonas Manaus, Amazonas
+Cursando o 6º semestre | Previsão de conclusão: 03/2028
+"""
+
+
+def test_reads_a_latex_layout_with_dates_beside_the_role() -> None:
+    draft, _ = parse_resume(LATEX_RESUME)
+
+    first, second = draft["experiences"]
+    assert first["title"] == "Estagiário em Desenvolvimento de Software"
+    assert first["company"] == "Rio Verde Tecnologia"
+    assert (first["start"], first["end"], first["location"]) == ("04/2026", None, "Remoto")
+    assert first["highlights"] == [
+        "Desenvolvo sistemas web para o instituto de previdência do estado utilizando Java, Spring Boot e "
+        "TypeScript.",
+        "Crio testes unitários com JUnit, mantendo a cobertura acima de 85% e aumentando a "
+        "confiabilidade das aplicações.",
+        "Stack: Java, Spring Boot, TypeScript, PostgreSQL, JUnit.",
+    ]
+    assert second["company"] == "Companhia de Águas do Amazonas"
+    assert (second["start"], second["end"], second["location"]) == ("03/2025", "10/2025", "Manaus, Amazonas")
+    assert draft["education"] == [
+        {
+            "degree": "Bacharelado em Engenharia de Software",
+            "institution": "Universidade Federal do Amazonas",
+            "start": "03/2024",
+            "end": None,
+        }
+    ]
+    assert draft["skills"]["frameworks"] == ["Spring Boot", "React", "Laravel"]
