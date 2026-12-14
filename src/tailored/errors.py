@@ -15,6 +15,8 @@ FIELD_MESSAGES = {
     "int_parsing": "Informe um número inteiro",
     "date_from_datetime_parsing": "Informe uma data válida",
     "value_error": "Valor inválido",
+    "extra_forbidden": "Campo desconhecido",
+    "list_type": "Informe uma lista",
 }
 
 

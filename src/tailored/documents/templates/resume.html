@@ -58,9 +58,12 @@
 {% endfor %}
 {% endif %}
 
-{% if resume.skills %}
+{% set skill_groups = resume.skills.groups() %}
+{% if skill_groups %}
 <h2>{{ labels.skills }}</h2>
-<p>{{ resume.skills | join(", ") }}</p>
+{% for category, items in skill_groups %}
+<p><strong>{{ labels["skill." ~ category] }}:</strong> {{ items | join(", ") }}</p>
+{% endfor %}
 {% endif %}
 
 {% if resume.languages %}

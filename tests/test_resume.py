@@ -49,6 +49,24 @@ def test_rejects_a_link_with_an_unknown_kind_or_without_url(client: TestClient) 
     }
 
 
+def test_groups_skills_and_drops_repeated_ones(client: TestClient) -> None:
+    skills = {"languages": ["Python", " python ", "Java"], "databases": ["PostgreSQL"]}
+
+    client.put("/api/resume", json=resume_payload(skills=skills))
+
+    saved = client.get("/api/resume").json()["content"]["skills"]
+    assert saved["languages"] == ["Python", "Java"]
+    assert saved["databases"] == ["PostgreSQL"]
+    assert saved["tools"] == []
+
+
+def test_rejects_an_unknown_skill_category(client: TestClient) -> None:
+    response = client.put("/api/resume", json=resume_payload(skills={"magic": ["Wand"]}))
+
+    assert response.status_code == 400
+    assert response.json()["errors"] == {"skills.magic": "Campo desconhecido"}
+
+
 def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
     files = {"file": ("cv.pdf", pdf_with_text("Ana Souza, desenvolvedora Python"), "application/pdf")}
 

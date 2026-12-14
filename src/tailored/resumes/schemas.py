@@ -1,7 +1,8 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Annotated
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, StringConstraints, field_validator
 
 from tailored.schemas import ApiModel
 
@@ -48,6 +49,34 @@ class LanguageSkill(ApiModel):
     level: str = Field(min_length=1, max_length=40)
 
 
+SkillItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+class Skills(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    languages: list[SkillItem] = Field(default_factory=list)
+    frameworks: list[SkillItem] = Field(default_factory=list)
+    databases: list[SkillItem] = Field(default_factory=list)
+    cloud: list[SkillItem] = Field(default_factory=list)
+    tools: list[SkillItem] = Field(default_factory=list)
+    practices: list[SkillItem] = Field(default_factory=list)
+
+    @field_validator("*")
+    @classmethod
+    def without_duplicates(cls, items: list[str]) -> list[str]:
+        unique: dict[str, str] = {}
+        for item in items:
+            unique.setdefault(item.casefold(), item)
+        return list(unique.values())
+
+    def groups(self) -> list[tuple[str, list[str]]]:
+        return [(name, items) for name, items in self if items]
+
+    def all(self) -> list[str]:
+        return [item for _, items in self.groups() for item in items]
+
+
 class ResumeContent(ApiModel):
     name: str = Field(min_length=1, max_length=120)
     headline: str = Field(default="", max_length=160)
@@ -55,7 +84,7 @@ class ResumeContent(ApiModel):
     summary: str = Field(default="", max_length=2000)
     experiences: list[Experience] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)
-    skills: list[str] = Field(default_factory=list)
+    skills: Skills = Field(default_factory=Skills)
     languages: list[LanguageSkill] = Field(default_factory=list)
     certifications: list[str] = Field(default_factory=list)
 

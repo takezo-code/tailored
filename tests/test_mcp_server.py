@@ -52,7 +52,9 @@ def test_runs_the_whole_tailoring_flow() -> None:
     )
 
     before = call("score_match", {"job_posting_id": job["id"]})
-    tailored = resume_payload(skills=["Python", "FastAPI", "Kubernetes", "AWS"])
+    tailored = resume_payload(
+        skills={"languages": ["Python"], "frameworks": ["FastAPI"], "cloud": ["Kubernetes", "AWS"]}
+    )
     generated = call("generate_resume", {"job_posting_id": job["id"], "language": "en", "resume": tailored})
 
     assert "Kubernetes" in before["missingTerms"]

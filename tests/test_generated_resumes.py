@@ -51,7 +51,12 @@ def test_generates_a_portuguese_pdf_from_the_base_resume(client: TestClient, job
 def test_generates_an_english_pdf_with_tailored_content(client: TestClient, job_id: int) -> None:
     tailored = resume_payload(
         headline="Backend developer",
-        skills=["Python", "FastAPI", "PostgreSQL", "Docker", "Kubernetes", "AWS"],
+        skills={
+            "languages": ["Python"],
+            "frameworks": ["FastAPI"],
+            "databases": ["PostgreSQL"],
+            "cloud": ["Docker", "Kubernetes", "AWS"],
+        },
     )
 
     response = client.post(
@@ -64,6 +69,7 @@ def test_generates_an_english_pdf_with_tailored_content(client: TestClient, job_
     text = pdf_text(client.get(body["downloadUrl"]).content)
     assert "Experience" in text
     assert "Skills" in text
+    assert "Cloud and DevOps: Docker, Kubernetes, AWS" in text
     assert "Present" in text
     assert "Kubernetes" in text
 

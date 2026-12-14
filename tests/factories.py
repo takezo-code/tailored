@@ -25,7 +25,12 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
             }
         ],
         "education": [{"degree": "Análise e Desenvolvimento de Sistemas", "institution": "UFRGS"}],
-        "skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
+        "skills": {
+            "languages": ["Python"],
+            "frameworks": ["FastAPI"],
+            "databases": ["PostgreSQL"],
+            "cloud": ["Docker"],
+        },
         "languages": [{"name": "Inglês", "level": "Intermediário"}],
     }
     payload.update(overrides)

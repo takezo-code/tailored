@@ -63,7 +63,14 @@ DEMO_RESUME = {
             "end": "2019",
         }
     ],
-    "skills": ["Python", "Flask", "PostgreSQL", "Redis", "Docker", "pytest", "Git", "GitHub Actions", "REST"],
+    "skills": {
+        "languages": ["Python", "SQL"],
+        "frameworks": ["Flask"],
+        "databases": ["PostgreSQL", "Redis"],
+        "cloud": ["Docker", "GitHub Actions"],
+        "tools": ["Git", "pytest"],
+        "practices": ["REST"],
+    },
     "languages": [
         {"name": "Português", "level": "Nativo"},
         {"name": "Inglês", "level": "Intermediário"},

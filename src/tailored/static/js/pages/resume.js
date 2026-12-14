@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { SKILL_CATEGORIES } from '../catalog.js';
 import { field, formatDateTime, h, pageHead, runAction, showFieldErrors, toast } from '../ui.js';
 
 const LINK_KINDS = [
@@ -153,6 +154,62 @@ function linkEditor(links) {
     };
 }
 
+function skillsEditor(skills) {
+    const state = Object.fromEntries(SKILL_CATEGORIES.map(category => [category.key, [...(skills[category.key] || [])]]));
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+    const group = category => {
+        const chips = h('div', { class: 'chip-row' });
+        const custom = h('input', {
+            autocomplete: 'off', placeholder: 'Outra? Digite e aperte Enter',
+            'aria-label': `Adicionar outra opção em ${category.label}`,
+        });
+        const selected = () => state[category.key];
+        const draw = () => {
+            const extras = selected().filter(item => !category.options.some(option => same(option, item)));
+            chips.replaceChildren(...[...category.options, ...extras].map(option => {
+                const pressed = selected().some(item => same(item, option));
+                return h('button', {
+                    type: 'button', class: 'chip', 'aria-pressed': String(pressed),
+                    onclick: () => {
+                        state[category.key] = pressed
+                            ? selected().filter(item => !same(item, option))
+                            : [...selected(), option];
+                        draw();
+                    },
+                }, option);
+            }));
+        };
+        const addCustom = () => {
+            const value = custom.value.trim();
+            if (value && !selected().some(item => same(item, value))) {
+                state[category.key] = [...selected(), value];
+                draw();
+            }
+            custom.value = '';
+        };
+        custom.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addCustom();
+            }
+        });
+        draw();
+        return h('div', { class: 'skill-group' },
+            h('h3', {}, category.label),
+            chips,
+            h('div', { class: 'custom-skill' },
+                custom,
+                h('button', { type: 'button', class: 'button small', onclick: addCustom }, 'Adicionar')),
+            h('small', { class: 'field-error', 'data-error-for': `skills.${category.key}` }));
+    };
+
+    return {
+        node: h('div', { class: 'skill-groups' }, SKILL_CATEGORIES.map(group)),
+        read: () => ({ ...state }),
+    };
+}
+
 function readContent(form, editors) {
     const value = name => form.elements[name].value;
     const orNull = name => value(name).trim() || null;
@@ -168,7 +225,7 @@ function readContent(form, editors) {
         summary: value('summary').trim(),
         experiences: editors.experiences.read(),
         education: editors.education.read(),
-        skills: commaList(value('skills')),
+        skills: editors.skills.read(),
         languages: lines(value('languages')).map(line => {
             const [name, ...level] = line.split(/\s+-\s+/);
             return { name: name.trim(), level: (level.join(' - ') || 'Não informado').trim() };
@@ -207,6 +264,7 @@ export async function render(view, { refresh }) {
         links: linkEditor(content.contact?.links || []),
         experiences: repeatable('experiences', content.experiences || []),
         education: repeatable('education', content.education || []),
+        skills: skillsEditor(content.skills || {}),
     };
     const input = (name, value, attributes = {}) => h('input', { name, value: value ?? '', autocomplete: 'off', ...attributes });
     const textarea = (name, value, rows) => h('textarea', { name, rows }, value ?? '');
@@ -228,8 +286,11 @@ export async function render(view, { refresh }) {
         h('section', { class: 'card' }, h('h2', {}, 'Experiências'), editors.experiences.node),
         h('section', { class: 'card' }, h('h2', {}, 'Formação'), editors.education.node),
         h('section', { class: 'card' },
-            h('h2', {}, 'Habilidades e idiomas'),
-            field('Habilidades', input('skills', (content.skills || []).join(', ')), 'Separadas por vírgula.'),
+            h('h2', {}, 'Habilidades'),
+            h('p', { class: 'card-intro' }, 'Clique no que você usa. Se faltar algo, digite no campo da categoria.'),
+            editors.skills.node),
+        h('section', { class: 'card' },
+            h('h2', {}, 'Idiomas e certificações'),
             h('div', { class: 'grid two' },
                 field('Idiomas', textarea('languages', (content.languages || []).map(item => `${item.name} - ${item.level}`).join('\n'), 3), 'Um por linha, no formato "Inglês - Intermediário".'),
                 field('Certificações', textarea('certifications', (content.certifications || []).join('\n'), 3), 'Uma por linha.'))),
