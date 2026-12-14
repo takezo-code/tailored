@@ -1,7 +1,8 @@
 # ADR 006: Extensão do Claude Desktop, sem Docker para usar
 
 ## Status
-Aceito. Substitui a parte de uso do [ADR 004](004-docker-first.md).
+Aceito. Substitui o [ADR 004](004-docker-first.md). A parte da tela web foi substituída pelo
+[ADR 007](007-tela-web-fora-da-extensao.md).
 
 ## Contexto
 Para usar o Tailored, a pessoa precisava instalar o Docker Desktop, subir o projeto, abrir o

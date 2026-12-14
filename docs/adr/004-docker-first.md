@@ -1,8 +1,9 @@
 # ADR 004: Desenvolvimento dentro do Docker
 
 ## Status
-Aceito. Para usar o app, foi substituído pelo [ADR 006](006-extensao-sem-docker.md); o Docker continua
-sendo o ambiente de desenvolvimento e de testes.
+Substituído. O uso passou para a extensão ([ADR 006](006-extensao-sem-docker.md)) e a tela web para o
+`Tailored.bat` ([ADR 007](007-tela-web-fora-da-extensao.md)). O desenvolvimento e os testes passaram a
+rodar com o uv, direto na máquina, e os arquivos do Docker saíram do projeto.
 
 ## Contexto
 O Tailored depende de bibliotecas do sistema: o WeasyPrint precisa do Pango e do HarfBuzz para gerar

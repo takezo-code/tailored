@@ -15,13 +15,12 @@
 ![fpdf2](https://img.shields.io/badge/PDF-fpdf2-1E4E79)
 ![RapidOCR](https://img.shields.io/badge/OCR-RapidOCR-5A5A5A)
 ![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-extensão-D97757)
-![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
+![uv](https://img.shields.io/badge/uv-Astral-DE5FE9)
 
 [Sobre](#-sobre-o-projeto) ·
 [Telas](#️-telas) ·
 [Funcionalidades](#-funcionalidades) ·
 [Como usar](#-como-usar) ·
-[Docker](#-rodar-pelo-docker-desenvolvimento) ·
 [API](#-explorando-a-api) ·
 [Arquitetura](#-arquitetura) ·
 [Decisões](#-decisões-técnicas) ·
@@ -42,9 +41,9 @@ o inglês.
 
 O Tailored divide esse trabalho:
 
-- **A IA reescreve.** O Tailored vira um conector **MCP**, e o Claude Desktop (ou outro cliente MCP)
-  lê seu currículo e a vaga e propõe uma versão ajustada, no idioma que você escolher. Usa a
-  assinatura que você já tem: **sem chave de API e sem custo por uso**.
+- **A IA reescreve.** O Tailored vira um conector **MCP**, e o Claude Desktop lê seu currículo e a
+  vaga e propõe uma versão ajustada, no idioma que você escolher. Usa a assinatura que você já tem:
+  **sem chave de API e sem custo por uso**.
 - **O backend decide.** O Tailored valida o conteúdo, calcula a nota de compatibilidade **sem IA**,
   guarda o histórico e gera um PDF limpo, em uma coluna, do jeito que os ATS leem melhor.
 
@@ -60,9 +59,8 @@ Decisões de produto que guiaram o projeto:
 - **Português ou inglês, a pessoa escolhe** em cada geração. Títulos das seções e datas seguem o
   idioma.
 
-É um projeto do meu portfólio backend, desta vez em Python: API com FastAPI, banco
-versionado, OCR, geração de PDF e um servidor MCP empacotado como extensão do Claude Desktop, que
-qualquer pessoa instala com dois cliques.
+É um projeto do meu portfólio backend, desta vez em Python: API com FastAPI, banco versionado, OCR,
+geração de PDF e um servidor MCP empacotado como extensão do Claude Desktop.
 
 ---
 
@@ -95,10 +93,10 @@ qualquer pessoa instala com dois cliques.
 | **Habilidades** | Seis categorias (linguagens, frameworks, bancos de dados, cloud e DevOps, ferramentas, metodologias) com opções para clicar | Categoria desconhecida é recusada; repetidas são removidas sem diferenciar maiúsculas; no PDF, uma linha por categoria |
 | **Idiomas** | Nível na escala do Quadro Europeu (A1 a C2) ou nativo | Qualquer outro nível é recusado; no PDF em inglês, "Nativo" vira "Native" |
 | **Projetos, certificações e campeonatos** | Mesmo modelo de adicionar e remover das experiências | Nome obrigatório; tecnologias do projeto e resultado do campeonato entram na nota de compatibilidade |
-| **Importar PDF** | Lê o currículo que a pessoa já tem e preenche o formulário: contato, links, experiências, formação, habilidades, idiomas, certificações, projetos e campeonatos | Sem IA: reconhece títulos de seção em PT e EN, datas, cargos e tecnologias do catálogo. Nada é salvo até a pessoa conferir e clicar em Salvar. Só PDF, até 5 MB |
+| **Importar PDF** | Lê o currículo que a pessoa já tem e preenche o formulário | Sem IA: reconhece títulos de seção em PT e EN, datas, cargos e tecnologias do catálogo. Nada é salvo até a pessoa conferir e clicar em Salvar. Só PDF, até 5 MB |
 | **Vagas** | Cadastro pelo texto colado ou por um **print** da vaga | O print passa por OCR (RapidOCR) em português e inglês; no chat, o próprio Claude lê o print; descrição de até 20 mil caracteres; não exclui vaga que tem currículo gerado |
 | **Compatibilidade** | Nota de 0 a 100 entre o currículo e a vaga | Palavras-chave sem stopwords; termos técnicos pesam o dobro; ignora maiúsculas e acentos; mostra o que bate e o que falta |
-| **Geração do PDF** | PDF pronto para ATS no idioma escolhido | Coluna única, fonte embutida, seções com títulos em PT ou EN; guarda a nota antes e depois e os termos que faltam |
+| **Geração do PDF** | PDF pronto para ATS no idioma escolhido | Coluna única, fonte embutida, títulos em PT ou EN; guarda a nota antes e depois e os termos que faltam; pelo Claude, o PDF vai direto para a pasta Downloads |
 | **Histórico** | Lista dos currículos gerados com download | O PDF fica guardado no banco; cada geração guarda a cópia do conteúdo usado |
 | **Conector MCP** | Sete ferramentas para a IA usar | Mesmas regras da API; erros de negócio voltam como mensagem para a IA corrigir |
 
@@ -109,45 +107,66 @@ currículo e busca automática de vagas.
 
 ## 🚀 Como usar
 
-O jeito mais fácil é como **extensão do Claude Desktop**. Não precisa de Docker, Python nem de editar
-arquivo de configuração.
+### Pré-requisitos
 
-1. Baixe o arquivo `tailored.mcpb` (na tela **Conectar ao Claude** do app, botão **Baixar extensão**).
-2. Dê dois cliques nele. O Claude Desktop abre e mostra o Tailored: clique em **Instalar**.
-3. Comece uma conversa e peça:
+| Ferramenta | Para quê |
+|---|---|
+| Windows | O `Tailored.bat` é um atalho do Windows (em outros sistemas, veja [Desenvolvimento](#️-desenvolvimento)) |
+| Git | Clonar o projeto |
+| [Claude Desktop](https://claude.ai/download) | A parte de IA: o Claude reescreve o currículo usando o Tailored |
+
+Python e bibliotecas não precisam ser instalados à mão: o `Tailored.bat` cuida disso.
+
+### 1. Clonar
+
+```bash
+git clone https://github.com/takezo-code/tailored.git
+```
+
+### 2. Abrir a tela
+
+Dê dois cliques no **`Tailored.bat`**, na pasta do projeto. Ele sobe a tela em
+**http://localhost:8000** e abre o navegador.
+
+- Na primeira vez, ele instala o [uv](https://docs.astral.sh/uv/), que baixa o Python e as
+  bibliotecas. Leva alguns minutos; nas próximas, abre na hora.
+- Para encerrar, feche a janela preta.
+- Se o Tailored já estiver aberto, um segundo clique só abre o navegador de novo.
+
+### 3. Conectar ao Claude Desktop
+
+1. Na tela do Tailored, vá em **Conectar ao Claude** e clique em **Baixar extensão**. O arquivo
+   `tailored.mcpb` vai para a pasta Downloads.
+2. No Claude Desktop, abra **Configurações** (`Ctrl + ,`) → **Extensões** → **Configurações
+   avançadas** → **Instalar extensão…** e escolha o `tailored.mcpb`.
+3. Confirme em **Instalar**. Na primeira vez, o Claude Desktop baixa o que a extensão precisa (cerca
+   de 200 MB).
+
+A extensão só entrega as ferramentas ao chat: ela não sobe a tela web. A tela e a extensão usam o
+mesmo banco, então o que você salva numa aparece na outra.
+
+### 4. Pedir a adaptação
+
+Comece uma conversa no Claude Desktop e peça:
 
 > Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
 
-Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas (cerca de 200 MB). A extensão só
-dá as ferramentas ao chat: ela não sobe a tela web. O PDF gerado vai para a pasta **Downloads**. Os
-dados ficam em `~/.tailored/tailored.db`.
+O Claude confere a nota atual, reescreve sem inventar nada e gera o PDF. O arquivo vai para a pasta
+**Downloads** e também aparece na tela **Gerados**.
 
-### Abrir a tela do Tailored (Tailored.bat)
+### Dados de demonstração
 
-Para ver e editar o currículo, as vagas e os PDFs gerados, clone o projeto e dê dois cliques no
-**`Tailored.bat`**, na raiz. Ele sobe a tela em **http://localhost:8000** e abre o navegador. Para
-encerrar, feche a janela dele. Se o Tailored já estiver aberto, um segundo clique só abre o navegador
-de novo. O app e a extensão usam o mesmo banco.
+O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend, com um projeto,
+uma certificação e um hackathon) e **duas vagas**, uma em português e uma em inglês. Dá para ver a
+nota, gerar um PDF e testar o conector sem digitar nada.
 
-O `.bat` usa o [uv](https://docs.astral.sh/uv/). Se ele não estiver instalado, o próprio `.bat`
-instala. Na primeira vez, o uv baixa o Python e as bibliotecas, então leva alguns minutos; nas
-próximas, abre na hora.
+### Onde ficam os dados
 
-Também dá para montar um **Tailored.exe** que não precisa do uv. O workflow **Desktop app** do GitHub
-Actions monta (artefato `Tailored-windows`). Para montar na própria máquina:
-
-```bash
-pip install . pyinstaller
-pyinstaller --noconfirm packaging/tailored.spec
-```
-
-O resultado fica em `dist/Tailored/Tailored.exe`.
-
-Para gerar o arquivo da extensão a partir do código:
-
-```bash
-python -m tailored.extension dist/tailored.mcpb
-```
+| O quê | Onde | Variável para mudar |
+|---|---|---|
+| Banco (SQLite) | `~/.tailored/tailored.db` | `TAILORED_DATABASE_URL` |
+| PDFs gerados pelo Claude | `~/Downloads` | `TAILORED_OUTPUT_DIR` |
+| Endereço da tela | `http://localhost:8000` | `TAILORED_PUBLIC_URL` |
 
 ### Ferramentas do conector
 
@@ -166,54 +185,10 @@ nota e gerar o PDF.
 
 ---
 
-## 🐳 Rodar pelo Docker (desenvolvimento)
-
-O Docker é o ambiente de desenvolvimento e de testes. Também dá para usar o app por ele.
-
-```bash
-git clone https://github.com/takezo-code/tailored.git
-cd tailored
-docker compose up --build
-```
-
-| Endereço | O que é |
-|---|---|
-| http://localhost:8000 | A aplicação |
-| http://localhost:8000/api/docs | Documentação interativa da API (Swagger UI) |
-| http://localhost:8000/api/health | Health check |
-| http://localhost:8000/api/extension | O arquivo da extensão para o Claude Desktop |
-
-As migrations do Alembic rodam sozinhas quando o container sobe. Para ligar o Claude Desktop ao
-container em vez de usar a extensão, a tela **Conectar ao Claude** tem o bloco de configuração com
-`docker exec` (em "Deu algum problema?"). Não use os dois juntos.
-
-### Dados de demonstração
-
-O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend, com um projeto,
-uma certificação e um hackathon) e **duas vagas**, uma em português e uma em inglês. Dá para ver a
-nota, gerar um PDF e testar o conector sem digitar nada.
-
-### Parar e recomeçar
-
-```bash
-docker compose down      # para, mantendo os dados
-docker compose down -v   # para e apaga os dados (o próximo "up" recria a demonstração)
-```
-
-### Variáveis de ambiente
-
-| Variável | Padrão |
-|---|---|
-| `TAILORED_DATABASE_URL` | `sqlite:///~/.tailored/tailored.db` (no Docker, `sqlite:////data/tailored.db`) |
-| `TAILORED_PUBLIC_URL` | `http://localhost:8000` (endereço em que o Tailored.exe abre a tela) |
-| `TAILORED_OUTPUT_DIR` | `~/Downloads` (onde o conector salva o PDF gerado) |
-| `TAILORED_SOURCE_DIR` | pasta do projeto, usada para montar o arquivo da extensão |
-
----
-
 ## 🔌 Explorando a API
 
-Todos os endpoints estão no Swagger UI, em `/api/docs`.
+Com a tela aberta, todos os endpoints estão no Swagger UI, em
+**http://localhost:8000/api/docs**.
 
 | Recurso | Endpoints |
 |---|---|
@@ -221,6 +196,7 @@ Todos os endpoints estão no Swagger UI, em `/api/docs`.
 | Vagas | `GET/POST /api/job-postings` · `POST /api/job-postings/image` (print) · `GET/DELETE /api/job-postings/{id}` |
 | Compatibilidade | `GET /api/job-postings/{id}/match` |
 | Currículos gerados | `GET/POST /api/generated-resumes` · `GET/DELETE /api/generated-resumes/{id}` · `GET /api/generated-resumes/{id}/pdf` |
+| Extensão | `GET /api/extension` (o arquivo `tailored.mcpb`) |
 | Saúde | `GET /api/health` |
 
 ### Exemplo: nota de compatibilidade
@@ -285,17 +261,17 @@ validação trazem o caminho do campo:
 ## 🧱 Arquitetura
 
 Monólito em camadas, organizado **por funcionalidade**. A API HTTP e o servidor MCP são duas portas
-de entrada para os mesmos services:
+de entrada para os mesmos services, e cada uma roda no seu processo:
 
 ```
- Navegador (HTML + CSS + JS modules)        Claude Desktop (ou outro cliente MCP)
-        │  fetch / JSON                             │  stdio (extensão .mcpb)
-        ▼                                           ▼
- ┌───────────────────────────┐        ┌───────────────────────────┐
- │ Routers FastAPI           │        │ Servidor MCP (7 tools)    │
- └─────────────┬─────────────┘        └─────────────┬─────────────┘
-               └──────────────────┬─────────────────┘
-                                  ▼
+ Tailored.bat → navegador (HTML + CSS + JS)      Claude Desktop (extensão .mcpb)
+        │  fetch / JSON                                │  stdio
+        ▼                                              ▼
+ ┌───────────────────────────┐           ┌───────────────────────────┐
+ │ Routers FastAPI           │           │ Servidor MCP (7 tools)    │
+ └─────────────┬─────────────┘           └─────────────┬─────────────┘
+               └────────────────────┬──────────────────┘
+                                    ▼
  ┌──────────────────────────────────────────────────────────────┐
  │ Services   ResumeService, JobPostingService, MatchingService,
  │            DocumentService
@@ -305,9 +281,9 @@ de entrada para os mesmos services:
  ├──────────────────────────────────────────────────────────────┤
  │ SQLAlchemy 2.0 (modelos e consultas)
  └──────────────────────────────────────────────────────────────┘
-                                  │
-                                  ▼
-               SQLite  (schema versionado pelo Alembic)
+                                    │
+                                    ▼
+          SQLite em ~/.tailored  (schema versionado pelo Alembic)
 ```
 
 ### Modelo de dados
@@ -347,20 +323,23 @@ erDiagram
 ### Estrutura de pastas
 
 ```
+Tailored.bat      abre a tela (instala o uv se precisar)
+extension/        manifest.json e ícone da extensão do Claude Desktop
+docs/             ADRs e imagens do README
+tests/            pytest com SQLite e migrations aplicadas
+
 src/tailored
 ├── resumes/      currículo base e leitura do PDF enviado
 ├── jobs/         vagas por texto ou print (OCR)
 ├── matching/     palavras-chave, stopwords e nota de compatibilidade
 ├── documents/    geração do PDF (fpdf2), fontes e títulos em PT/EN
 ├── migrations/   0001…0004 (schema + dados de demonstração)
-├── static/       index.html, css/, js/app.js, js/pages/*.js
-├── mcp_server.py servidor MCP; também aplica as migrations e sobe a tela web
+├── static/       index.html, css/, img/, js/app.js, js/pages/*.js
+├── desktop.py    tailored-app: aplica as migrations, sobe a tela e abre o navegador
+├── mcp_server.py tailored-mcp: servidor MCP da extensão
 ├── extension.py  monta o arquivo .mcpb da extensão
 ├── errors.py     Problem Details e mensagens de validação em português
 └── main.py       criação do app FastAPI
-
-extension/        manifest.json da extensão do Claude Desktop
-tests/            pytest com SQLite e migrations aplicadas
 ```
 
 ---
@@ -372,10 +351,10 @@ tests/            pytest com SQLite e migrations aplicadas
 | [001](docs/adr/001-mcp-em-vez-de-chave-de-api.md) | Servidor MCP em vez de chave de API | A IA que a pessoa já assina faz a escrita; nenhum segredo e nenhum custo por uso |
 | [002](docs/adr/002-nota-por-palavras-chave.md) | Nota por palavras-chave, sem IA | Determinística, explicável e independente de quem reescreveu |
 | [003](docs/adr/003-pdf-guardado-no-banco.md) | PDF guardado no banco | Registro e arquivo na mesma transação, sem pasta compartilhada |
-| [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | Mesmo ambiente para testes, CI e app; o uso passou para a extensão (006) |
+| [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | **Substituído** pelo uso local com uv (006 e 007) |
 | [005](docs/adr/005-curriculo-base-unico.md) | Um currículo base em JSON estruturado | Um formato só para API, MCP, formulário e template |
-| [006](docs/adr/006-extensao-sem-docker.md) | Extensão do Claude Desktop, sem Docker para usar | SQLite, fpdf2 e RapidOCR instalam pelo pip; dois cliques para começar |
-| [007](docs/adr/007-tela-web-no-executavel.md) | Tela web no Tailored.exe, não na extensão | A extensão não ocupa a porta 8000 toda vez que o Claude Desktop abre; a tela abre só quando a pessoa quer |
+| [006](docs/adr/006-extensao-sem-docker.md) | Extensão do Claude Desktop | SQLite, fpdf2 e RapidOCR instalam pelo pip; nada de Docker para usar |
+| [007](docs/adr/007-tela-web-fora-da-extensao.md) | Tela web pelo `Tailored.bat`, fora da extensão | A extensão não ocupa a porta 8000 toda vez que o Claude Desktop abre; a tela abre só quando a pessoa quer |
 
 **Outras escolhas:**
 
@@ -386,14 +365,14 @@ tests/            pytest com SQLite e migrations aplicadas
 - **PDF carregado sob demanda** (`deferred`): a listagem nunca lê os bytes do arquivo.
 - **OCR com pré-processamento**: o print é ampliado antes do RapidOCR, que lê português e inglês
   com acentos e já traz os modelos no pacote.
-- **Tipagem estrita**: `mypy --strict` e `ruff` no mesmo script que roda os testes.
+- **Tipagem estrita**: `mypy --strict` e `ruff` rodam no CI junto com os testes.
 - **Nenhum `innerHTML`** no front: tudo é criado com `document.createElement`.
 
 ---
 
 ## 🧪 Testes
 
-**50 testes**, rodando no Docker e no GitHub Actions a cada push.
+**54 testes**, rodando no GitHub Actions a cada push e em qualquer sistema operacional.
 
 | Arquivo | O que garante |
 |---|---|
@@ -403,17 +382,27 @@ tests/            pytest com SQLite e migrations aplicadas
 | `test_job_postings.py` | Vagas por texto e por print (OCR de verdade), listagem e exclusão bloqueada |
 | `test_matching.py` | Nota do currículo base contra uma vaga salva |
 | `test_generated_resumes.py` | PDF em português e em inglês, notas antes e depois, download e histórico |
-| `test_mcp_server.py` | Ferramentas expostas, fluxo completo pelo MCP e erros como mensagem para a IA |
-| `test_extension.py` | Arquivo da extensão com manifesto, código, fontes e migrations, e versão igual à do pacote |
+| `test_mcp_server.py` | Ferramentas expostas, fluxo completo pelo MCP, PDF salvo na pasta de saída sem sobrescrever outro e erros como mensagem para a IA |
+| `test_extension.py` | Arquivo da extensão com manifesto, ícone, código, fontes e migrations, e versão igual à do pacote |
+| `test_desktop.py` | O `tailored-app` não sobe um segundo servidor e só abre o navegador quando a tela está no ar |
 | `test_health.py` | Health check e 404 para rota inexistente da API |
 
-```bash
-docker compose --profile test run --rm tests
-```
+Os testes usam um banco **SQLite** novo, com as migrations aplicadas, e cada teste roda dentro de
+uma transação que é desfeita no fim.
 
-O comando roda `ruff`, `ruff format --check`, `mypy --strict` e `pytest`. Os testes usam um
-banco **SQLite** novo, com as migrations aplicadas, e cada teste roda dentro de uma transação que é
-desfeita no fim.
+### 🛠️ Desenvolvimento
+
+Com o [uv](https://docs.astral.sh/uv/) instalado, na pasta do projeto:
+
+```bash
+uv sync --extra dev        # cria o .venv com as dependências de desenvolvimento
+uv run tailored-app        # abre a tela (o mesmo que o Tailored.bat faz)
+uv run ruff check .        # lint
+uv run ruff format --check .
+uv run mypy                # tipagem estrita
+uv run pytest              # testes
+uv run python -m tailored.extension dist/tailored.mcpb   # gera o arquivo da extensão
+```
 
 ---
 
@@ -427,7 +416,7 @@ desfeita no fim.
 | Documentos | pdfplumber (leitura), fpdf2 (geração), RapidOCR + Pillow (OCR) |
 | Front | HTML, CSS, JavaScript (ES modules) |
 | Qualidade | pytest, httpx, ruff, mypy (strict) |
-| Infra | Docker (multi-stage), Docker Compose, GitHub Actions |
+| Ferramentas | uv, GitHub Actions |
 
 ---
 
@@ -440,6 +429,7 @@ desfeita no fim.
 | **Banco** | SQLite, um arquivo por instalação | PostgreSQL, com o mesmo modelo e as mesmas migrations |
 | **PDFs** | Guardados no banco | Storage de objetos (S3, MinIO) e só a chave no banco |
 | **Conector** | Extensão local do Claude Desktop | MCP por HTTP com autenticação, para usar pelo Claude na web |
+| **Instalação** | `Tailored.bat` com uv, só Windows | Instalador por sistema operacional, publicado nas *releases* |
 | **Modelos** | Um layout de currículo | Vários layouts, todos testados contra leitores de ATS |
 | **Front** | JS puro | Framework com build e testes de interface |
 
