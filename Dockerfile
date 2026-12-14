@@ -15,6 +15,7 @@ FROM base AS dev
 
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY extension ./extension
 RUN pip install -e ".[dev]"
 COPY alembic.ini ./
 COPY tests ./tests
@@ -26,7 +27,10 @@ FROM base AS runtime
 
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY extension ./extension
 RUN pip install .
+
+ENV TAILORED_SOURCE_DIR=/app
 
 RUN useradd --create-home --uid 1001 tailored && mkdir /data && chown tailored /data
 USER tailored

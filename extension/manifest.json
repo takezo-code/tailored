@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.4",
+  "name": "tailored",
+  "display_name": "Tailored",
+  "version": "0.1.0",
+  "description": "Adapta seu currículo para cada vaga e gera um PDF pronto para ATS, em português ou inglês.",
+  "long_description": "O Tailored guarda seu currículo base e as vagas que você quer, mede a aderência por palavras-chave e gera um PDF de uma coluna que os ATS leem bem. O Claude reescreve o currículo para a vaga sem inventar nada. Depois de instalar, a tela do Tailored fica em http://localhost:8000 enquanto o Claude Desktop estiver aberto. Na primeira vez, a instalação baixa as dependências e pode levar alguns minutos.",
+  "author": {
+    "name": "Gabriel Ribeiro",
+    "url": "https://github.com/takezo-code"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/takezo-code/tailored"
+  },
+  "homepage": "https://github.com/takezo-code/tailored",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/tailored/mcp_server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "--no-dev", "tailored-mcp"]
+    }
+  },
+  "tools": [
+    { "name": "get_base_resume", "description": "Lê o currículo base e o texto importado do PDF." },
+    { "name": "save_base_resume", "description": "Salva o currículo base estruturado." },
+    { "name": "list_job_postings", "description": "Lista as vagas salvas." },
+    { "name": "get_job_posting", "description": "Mostra a descrição completa de uma vaga." },
+    { "name": "save_job_posting", "description": "Salva uma vaga colada no chat ou lida de um print." },
+    { "name": "score_match", "description": "Calcula a nota do currículo para a vaga e os termos que faltam." },
+    { "name": "generate_resume", "description": "Gera o PDF do currículo adaptado e devolve o link para baixar." }
+  ],
+  "keywords": ["currículo", "resume", "ats", "vagas", "pdf"],
+  "compatibility": {
+    "platforms": ["win32", "darwin", "linux"],
+    "runtimes": {
+      "python": ">=3.12"
+    }
+  }
+}
