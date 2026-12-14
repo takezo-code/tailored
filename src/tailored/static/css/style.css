@@ -752,6 +752,34 @@ tbody tr:last-child td {
     margin-top: 1rem;
 }
 
+.steps h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.steps li.done::before {
+    content: "✓";
+    background: var(--green-wash);
+    color: var(--green);
+}
+
+.step-done {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--green-wash);
+    color: var(--green);
+}
+
+.step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+}
+
 .builder {
     margin-top: 1rem;
 }

@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { h, LANGUAGES, pageHead, toast } from '../ui.js';
+import { markExtensionInstalled } from './start.js';
 
 const BASE_FROM_PDF = 'Use o Tailored para montar meu currículo base a partir do texto que importei do PDF. Me mostre o resultado antes de salvar.';
 const SAVE_JOB = 'Salve esta vaga no Tailored e me diga a nota do meu currículo para ela:\n\n(cole aqui o texto da vaga)';
@@ -41,7 +42,7 @@ function readiness(health, resume, jobs) {
             statusLine(check(Boolean(resume?.content || resume?.sourceText)), resume?.content
                 ? 'Seu currículo base está salvo.'
                 : resume?.sourceText
-                    ? 'Você importou um PDF. Peça ao Claude para montar o currículo base a partir dele (passo 5).'
+                    ? 'Você importou um PDF. Confira os campos na tela Currículo e salve, ou peça ao Claude para montar o currículo a partir dele (passo 4).'
                     : 'Você ainda não tem currículo base. Preencha a tela Currículo ou importe o seu PDF lá.'),
             statusLine(check(jobs.length > 0), jobs.length
                 ? `Você tem ${jobs.length} ${jobs.length === 1 ? 'vaga salva' : 'vagas salvas'}.`
@@ -120,7 +121,14 @@ export async function render(view) {
                     h('p', {}, 'No Claude Desktop, abra Configurações (Ctrl + vírgula), clique em Extensões, depois em Configurações avançadas e em Instalar extensão. Escolha o arquivo tailored.mcpb e clique em Instalar.'),
                     h('p', { class: 'step-note' }, 'Na primeira vez, ele baixa o que o Tailored precisa para rodar. Isso pode levar alguns minutos. Não precisa instalar Python nem mais nada.')),
                 step('Confira se o Tailored apareceu',
-                    h('p', {}, 'Comece uma conversa nova. Clique no botão de ferramentas e conectores, logo abaixo da caixa de mensagem: o Tailored deve aparecer na lista, com 7 ferramentas. Se não aparecer, veja "Deu algum problema?" no fim da página.')),
+                    h('p', {}, 'Comece uma conversa nova. Clique no botão de ferramentas e conectores, logo abaixo da caixa de mensagem: o Tailored deve aparecer na lista, com 7 ferramentas. Se não aparecer, veja "Deu algum problema?" no fim da página.'),
+                    h('button', {
+                        type: 'button', class: 'button',
+                        onclick: () => {
+                            markExtensionInstalled();
+                            toast('Anotado. Agora é só pedir a adaptação');
+                        },
+                    }, 'O Tailored apareceu')),
                 step('Peça a adaptação',
                     h('p', {}, 'Escolha a vaga e o idioma, copie o pedido e cole no chat. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O PDF é salvo na sua pasta Downloads e também aparece na tela Gerados.'),
                     promptBuilder(jobs),

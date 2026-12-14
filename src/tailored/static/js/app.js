@@ -3,13 +3,14 @@ import * as connect from './pages/connect.js';
 import * as generated from './pages/generated.js';
 import * as jobs from './pages/jobs.js';
 import * as resume from './pages/resume.js';
+import * as start from './pages/start.js';
 
-const pages = { resume, jobs, generated, connect };
+const pages = { start, resume, jobs, generated, connect };
 const view = document.getElementById('view');
 
 function currentPage() {
     const name = location.hash.replace(/^#/, '');
-    return pages[name] ? name : 'resume';
+    return pages[name] ? name : 'start';
 }
 
 export async function refresh() {
