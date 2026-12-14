@@ -173,11 +173,27 @@ export function emptyState(message, ...actions) {
     return h('div', { class: 'empty' }, h('p', {}, message), actions);
 }
 
-export function scoreBadge(score) {
-    const level = score >= 75 ? 'high' : score >= 50 ? 'medium' : 'low';
-    return h('span', { class: `score ${level}` }, `${score}%`);
+
+
+export const claudeLink = text => `claude://claude.ai/new?q=${encodeURIComponent(text)}`;
+
+export function tailorPrompt(job, language) {
+    const idiom = language === 'en' ? 'inglês' : 'português';
+    return `Use o Tailored para adaptar meu currículo base para a vaga ${job.id} (${job.title}). Gere o PDF em ${idiom}.`;
 }
 
-export function termList(terms, kind) {
-    return h('ul', { class: `terms ${kind}` }, terms.map(term => h('li', {}, term)));
+export function tape({ before, after }) {
+    const ticks = [0, 20, 40, 60, 80, 100].map(value => h('span', {}, String(value)));
+    const label = after === undefined ? `Nota ${before} de 100` : `Nota subiu de ${before} para ${after}`;
+    return h('div', { class: 'tape', role: 'img', 'aria-label': label },
+        h('div', { class: 'tape-band' }),
+        h('div', { class: 'tape-fill', style: `width:${before}%` }),
+        after !== undefined && after > before ? h('div', { class: 'tape-gain', style: `left:${before}%;width:${after - before}%` }) : null,
+        h('div', { class: 'tape-pin', style: `left:${before}%` }, after === undefined ? 'Agora' : String(before)),
+        after !== undefined ? h('div', { class: 'tape-pin', style: `left:${after}%` }, String(after)) : null,
+        h('div', { class: 'tape-numbers' }, ticks));
+}
+
+export function chips(terms, kind) {
+    return h('ul', { class: 'term-chips' }, terms.map(term => h('li', { class: `term-chip ${kind}` }, term)));
 }

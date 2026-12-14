@@ -1,106 +1,91 @@
-import { api } from '../api.js';
-import { h, pageHead } from '../ui.js';
-
-const EXTENSION_KEY = 'tailored.extensionInstalled';
-
-const extensionInstalled = () => localStorage.getItem(EXTENSION_KEY) === 'yes';
-
-export const markExtensionInstalled = () => localStorage.setItem(EXTENSION_KEY, 'yes');
-
-function step({ done, title, text, actions }) {
-    return h('li', { class: done ? 'card done' : 'card' },
-        h('h2', {}, title, done ? h('span', { class: 'step-done' }, 'Feito') : null),
-        h('p', {}, text),
-        actions?.length ? h('div', { class: 'step-actions' }, actions) : null);
-}
+import { markExtensionInstalled } from '../progress.js';
+import { formatDateTime, h } from '../ui.js';
 
 const link = (href, label, primary) => h('a', { class: primary ? 'button primary' : 'button', href }, label);
 
-function resumeStep(resume) {
-    const done = Boolean(resume?.content);
-    const imported = !done && Boolean(resume?.sourceText);
-    return step({
-        done,
+const STAGES = {
+    resume: {
         title: 'Preencha o seu currículo',
-        text: done
-            ? 'Seu currículo base está salvo. Atualize sempre que tiver uma experiência nova.'
-            : imported
-                ? 'Você importou um PDF, mas ainda não salvou. Abra a tela Currículo, confira os campos e clique em Salvar.'
-                : 'É a base de tudo. Preencha os seus dados ou importe o PDF do currículo que você já tem e confira antes de salvar.',
-        actions: [link('#resume', done ? 'Ver currículo' : 'Preencher currículo', !done)],
-    });
-}
-
-function connectStep(done, refresh) {
-    return step({
-        done,
+        todo: 'É a base de tudo. Preencha os seus dados ou importe o PDF do currículo que você já tem e confira antes de salvar.',
+        done: ({ resume }) => `Salvo em ${formatDateTime(resume.updatedAt)}.`,
+        actions: () => [link('#resume', 'Preencher currículo', true)],
+        doneLink: ['#resume', 'Editar'],
+    },
+    connect: {
         title: 'Conecte o Tailored ao Claude Desktop',
-        text: done
-            ? 'A extensão está instalada. É por ela que o Claude lê o seu currículo e gera o PDF.'
-            : 'Baixe a extensão e instale no Claude Desktop em Configurações, Extensões, Configurações avançadas, Instalar extensão. Só precisa fazer uma vez.',
-        actions: done
-            ? [link('#connect', 'Ver instruções')]
-            : [
-                link('#connect', 'Ver como instalar', true),
-                h('button', {
-                    type: 'button', class: 'button',
-                    onclick: () => {
-                        markExtensionInstalled();
-                        refresh();
-                    },
-                }, 'Já instalei'),
-            ],
-    });
+        todo: 'Baixe a extensão e instale no Claude Desktop em Configurações, Extensões, Configurações avançadas, Instalar extensão. Só precisa fazer uma vez.',
+        done: () => 'Extensão instalada.',
+        actions: refresh => [
+            link('#connect', 'Ver como instalar', true),
+            h('button', { type: 'button', class: 'button', onclick: () => { markExtensionInstalled(); refresh(); } }, 'Já instalei'),
+        ],
+        doneLink: ['#connect', 'Ver instruções'],
+    },
+    job: {
+        title: 'Cadastre a vaga que você quer',
+        todo: 'Cole o texto do anúncio ou envie um print. O Tailored mostra na hora quanto o seu currículo combina com ela.',
+        done: ({ jobs }) => `${jobs.length} ${jobs.length === 1 ? 'vaga salva' : 'vagas salvas'}.`,
+        actions: () => [link('#jobs', 'Cadastrar vaga', true)],
+        doneLink: ['#jobs', 'Ver vagas'],
+    },
+    tailor: {
+        title: 'Peça a adaptação ao Claude',
+        todo: 'Na tela Vagas, escolha a vaga e o idioma do PDF e clique em Abrir no Claude. O pedido já vai escrito: é só enviar. O PDF sai na sua pasta Downloads.',
+        done: ({ documents }) => `${documents.length} ${documents.length === 1 ? 'currículo adaptado' : 'currículos adaptados'}.`,
+        actions: () => [link('#jobs', 'Escolher vaga', true)],
+        doneLink: ['#generated', 'Ver gerados'],
+    },
+};
+
+function stage(step, index, progress, refresh) {
+    const config = STAGES[step.key];
+    const state = step.done ? 'done' : index === progress.current ? 'now' : 'todo';
+    return h('li', { class: `stage ${state}` },
+        h('span', { class: 'stage-dot', 'aria-hidden': 'true' }, step.done ? '✓' : String(index + 1)),
+        h('h2', {}, config.title),
+        state === 'now'
+            ? h('div', { class: 'stage-panel' },
+                h('p', {}, config.todo),
+                h('div', { class: 'actions' }, config.actions(refresh)))
+            : h('p', { class: 'stage-note' },
+                step.done ? config.done(progress) : 'Fica disponível depois do passo anterior.',
+                step.done ? [' ', h('a', { class: 'link', href: config.doneLink[0] }, config.doneLink[1])] : null));
 }
 
-function jobStep(jobs) {
-    const done = jobs.length > 0;
-    return step({
-        done,
-        title: 'Cadastre uma vaga',
-        text: done
-            ? `Você tem ${jobs.length} ${jobs.length === 1 ? 'vaga salva' : 'vagas salvas'}. Cada vaga tem um número, que é o que você passa ao Claude.`
-            : 'Cole o texto da vaga ou envie um print na tela Vagas. Se preferir, mande a vaga direto no chat do Claude.',
-        actions: [link('#jobs', done ? 'Ver vagas' : 'Cadastrar vaga', !done)],
-    });
+function section(title, items) {
+    return items.length ? [h('h4', {}, title), ...items] : [];
 }
 
-function tailorStep(jobs, documents) {
-    const done = documents.length > 0;
-    const job = jobs[0];
-    const example = job
-        ? `"Use o Tailored para adaptar meu currículo base para a vaga ${job.id}, em inglês."`
-        : '"Use o Tailored para adaptar meu currículo base para a vaga 1, em inglês."';
-    return step({
-        done,
-        title: 'Peça a adaptação no Claude',
-        text: done
-            ? 'Seus currículos adaptados ficam na tela Gerados, com a nota antes e depois. O PDF também vai para a sua pasta Downloads.'
-            : `Abra uma conversa no Claude Desktop e peça: ${example} Ele confere a nota, reescreve sem inventar nada e salva o PDF na sua pasta Downloads.`,
-        actions: done
-            ? [link('#generated', 'Ver currículos gerados')]
-            : [link('#connect', 'Montar o pedido', true)],
-    });
+const period = item => [item.start, item.end || 'atual'].filter(Boolean).join(' a ');
+
+function preview(content) {
+    if (!content) {
+        return h('div', { class: 'doc-sheet doc-sheet-empty' },
+            h('p', {}, 'O seu currículo aparece aqui, do jeito que sai no PDF, assim que você salvar.'));
+    }
+    const skills = Object.values(content.skills || {}).flat();
+    return h('div', { class: 'doc-sheet' },
+        h('h3', {}, content.name),
+        content.headline ? h('p', { class: 'doc-role' }, content.headline) : null,
+        h('p', { class: 'doc-contact' }, [content.contact?.email, content.contact?.phone, content.contact?.location].filter(Boolean).join('   ')),
+        section('Resumo', content.summary ? [h('p', {}, content.summary)] : []),
+        section('Experiência', content.experiences.slice(0, 3).map(item => h('div', {},
+            h('div', { class: 'doc-job' }, `${item.title}, ${item.company}`, h('small', {}, period(item))),
+            item.highlights.length ? h('ul', {}, item.highlights.slice(0, 2).map(text => h('li', {}, text))) : null))),
+        section('Formação', content.education.slice(0, 2).map(item => h('p', {}, `${item.degree}, ${item.institution}`))),
+        section('Habilidades', skills.length ? [h('p', {}, skills.slice(0, 14).join(', '))] : []));
 }
 
-export async function render(view, { refresh }) {
-    const [resume, jobs, documents] = await Promise.all([
-        api.get('/api/resume').catch(() => null),
-        api.get('/api/job-postings').catch(() => []),
-        api.get('/api/generated-resumes').catch(() => []),
-    ]);
-
-    const steps = [
-        resumeStep(resume),
-        connectStep(extensionInstalled() || documents.length > 0, refresh),
-        jobStep(jobs),
-        tailorStep(jobs, documents),
-    ];
-    const completed = steps.filter(item => item.classList.contains('done')).length;
-
-    view.replaceChildren(
-        pageHead('Comece aqui', completed === steps.length
-            ? 'Tudo pronto. Daqui em diante, é só cadastrar vagas e pedir ao Claude para adaptar o currículo.'
-            : `Quatro passos para ter o seu primeiro currículo adaptado. ${completed} de ${steps.length} feitos.`),
-        h('ol', { class: 'steps' }, steps));
+export async function render(view, { refresh, progress }) {
+    const all = progress.current === -1;
+    view.replaceChildren(h('div', { class: 'start' },
+        h('div', {},
+            h('h1', { class: 'page-title' }, 'Seu currículo, ajustado para cada vaga'),
+            h('p', { class: 'lead' }, all
+                ? 'Tudo pronto. Daqui em diante, é só cadastrar vagas e pedir ao Claude para adaptar o currículo.'
+                : 'Você preenche o currículo uma vez. Para cada vaga, o Claude ajusta o texto com as palavras que o recrutador procura, sem inventar nada, e o Tailored gera o PDF.'),
+            h('ol', { class: 'journey' }, progress.steps.map((step, index) => stage(step, index, progress, refresh)))),
+        h('aside', { class: 'preview', 'aria-label': 'Prévia do currículo base' },
+            h('p', { class: 'preview-label' }, 'Seu currículo base, como sai no PDF'),
+            preview(progress.resume?.content))));
 }

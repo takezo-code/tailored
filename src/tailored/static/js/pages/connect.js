@@ -1,6 +1,6 @@
 import { api } from '../api.js';
-import { h, LANGUAGES, pageHead, toast } from '../ui.js';
-import { markExtensionInstalled } from './start.js';
+import { markExtensionInstalled } from '../progress.js';
+import { claudeLink, h, pageHead, tailorPrompt, toast } from '../ui.js';
 
 const BASE_FROM_PDF = 'Use o Tailored para montar meu currículo base a partir do texto que importei do PDF. Me mostre o resultado antes de salvar.';
 const SAVE_JOB = 'Salve esta vaga no Tailored e me diga a nota do meu currículo para ela:\n\n(cole aqui o texto da vaga)';
@@ -58,13 +58,15 @@ function promptBuilder(jobs) {
     }
     const jobSelect = h('select', { 'aria-label': 'Vaga' },
         jobs.map(job => h('option', { value: job.id }, `Vaga ${job.id}: ${job.title}${job.company ? ` (${job.company})` : ''}`)));
-    const languageSelect = h('select', { 'aria-label': 'Idioma do currículo' },
-        Object.entries(LANGUAGES).map(([value, label]) => h('option', { value }, label)));
-    const output = h('div');
+    const languageSelect = h('select', { 'aria-label': 'Idioma do currículo gerado' },
+        h('option', { value: 'pt' }, 'PDF em português'), h('option', { value: 'en' }, 'PDF em inglês'));
+    const prompt = h('p', { class: 'ask-prompt' });
+    const open = h('a', { class: 'button primary' }, 'Abrir no Claude');
     const update = () => {
         const job = jobs.find(item => String(item.id) === jobSelect.value);
-        const idiom = languageSelect.value === 'pt' ? 'português' : 'inglês';
-        output.replaceChildren(copyBlock(`Use o Tailored para adaptar meu currículo base para a vaga ${job.id} (${job.title}), em ${idiom}.`));
+        const text = tailorPrompt(job, languageSelect.value);
+        prompt.textContent = text;
+        open.href = claudeLink(text);
     };
     jobSelect.addEventListener('change', update);
     languageSelect.addEventListener('change', update);
@@ -72,8 +74,8 @@ function promptBuilder(jobs) {
     return h('div', {},
         h('div', { class: 'grid two builder' },
             h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Para qual vaga?'), jobSelect),
-            h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Em qual idioma?'), languageSelect)),
-        output);
+            h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Idioma do currículo gerado'), languageSelect)),
+        h('div', { class: 'ask-row' }, prompt, open));
 }
 
 function step(title, ...body) {
@@ -102,7 +104,7 @@ function troubleshooting() {
             h('p', {}, 'É de propósito: o Claude só usa os termos da vaga quando eles são verdade para você. Os termos que faltam aparecem na tela Gerados; se você tiver aquela experiência, coloque no currículo base e gere de novo.')));
 }
 
-export async function render(view) {
+export async function render(view, { refresh }) {
     const [health, resume, jobs] = await Promise.all([
         api.get('/api/health').then(() => true).catch(() => false),
         api.get('/api/resume').catch(() => null),
@@ -127,10 +129,11 @@ export async function render(view) {
                         onclick: () => {
                             markExtensionInstalled();
                             toast('Anotado. Agora é só pedir a adaptação');
+                            refresh();
                         },
                     }, 'O Tailored apareceu')),
                 step('Peça a adaptação',
-                    h('p', {}, 'Escolha a vaga e o idioma, copie o pedido e cole no chat. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O PDF é salvo na sua pasta Downloads e também aparece na tela Gerados.'),
+                    h('p', {}, 'Escolha a vaga e o idioma do PDF e clique em Abrir no Claude: a conversa abre com o pedido já escrito, é só enviar. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O PDF é salvo na sua pasta Downloads e também aparece na tela Gerados.'),
                     promptBuilder(jobs),
                     h('p', { class: 'step-note' }, 'Tem só um print ou foto da vaga? Mande a imagem no chat com este pedido:'),
                     copyBlock(SAVE_JOB_IMAGE),
