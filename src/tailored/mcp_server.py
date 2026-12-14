@@ -1,7 +1,11 @@
+import socket
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
+from urllib.parse import urlparse
 
+import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.orm import Session
@@ -13,8 +17,10 @@ from tailored.documents.service import DocumentService
 from tailored.errors import AppError
 from tailored.jobs.schemas import JobPostingRequest, JobPostingResponse, JobPostingSummary
 from tailored.jobs.service import JobPostingService
+from tailored.main import create_app
 from tailored.matching.schemas import MatchResponse
 from tailored.matching.service import MatchingService
+from tailored.migrate import upgrade_database
 from tailored.resumes.schemas import ResumeContent
 from tailored.resumes.service import ResumeService
 
@@ -25,6 +31,7 @@ Fluxo:
 1. Chame get_base_resume. Se não houver conteúdo estruturado, mas houver sourceText, monte o currículo a
    partir desse texto, confirme com a pessoa e salve com save_base_resume.
 2. Encontre a vaga com list_job_postings ou cadastre o texto que a pessoa colou com save_job_posting.
+   Se a pessoa mandar um print ou foto da vaga, leia o texto da imagem e salve com save_job_posting.
 3. Chame score_match para ver a nota atual e os termos que faltam.
 4. Reescreva o currículo para a vaga no idioma escolhido pela pessoa (pt ou en). Use os termos da vaga
    somente quando forem verdade para a pessoa. Nunca invente cargos, empresas, datas, formações ou
@@ -129,7 +136,24 @@ def tailor_resume(job_posting_id: int, language: Language) -> str:
     )
 
 
+def port_is_free(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        return probe.connect_ex((host, port)) != 0
+
+
+def start_web_app() -> None:
+    address = urlparse(get_settings().public_url)
+    host = address.hostname or "127.0.0.1"
+    port = address.port or 8000
+    if host not in ("localhost", "127.0.0.1") or not port_is_free("127.0.0.1", port):
+        return
+    config = uvicorn.Config(create_app(), host="127.0.0.1", port=port, log_level="warning", access_log=False)
+    threading.Thread(target=uvicorn.Server(config).run, name="tailored-web", daemon=True).start()
+
+
 def main() -> None:
+    upgrade_database()
+    start_web_app()
     server.run()
 
 
