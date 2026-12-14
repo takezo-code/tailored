@@ -44,6 +44,28 @@ class Education(ApiModel):
     end: str | None = Field(default=None, max_length=30)
 
 
+class Project(ApiModel):
+    name: str = Field(min_length=1, max_length=120)
+    url: str | None = Field(default=None, max_length=200)
+    technologies: list[str] = Field(default_factory=list)
+    highlights: list[str] = Field(default_factory=list)
+
+
+class Certification(ApiModel):
+    name: str = Field(min_length=1, max_length=160)
+    issuer: str | None = Field(default=None, max_length=120)
+    date: str | None = Field(default=None, max_length=30)
+    url: str | None = Field(default=None, max_length=200)
+
+
+class Championship(ApiModel):
+    name: str = Field(min_length=1, max_length=160)
+    organizer: str | None = Field(default=None, max_length=120)
+    date: str | None = Field(default=None, max_length=30)
+    result: str | None = Field(default=None, max_length=80)
+    highlights: list[str] = Field(default_factory=list)
+
+
 class LanguageLevel(StrEnum):
     NATIVE = "native"
     C2 = "C2"
@@ -93,10 +115,12 @@ class ResumeContent(ApiModel):
     contact: Contact = Field(default_factory=Contact)
     summary: str = Field(default="", max_length=2000)
     experiences: list[Experience] = Field(default_factory=list)
+    projects: list[Project] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)
     skills: Skills = Field(default_factory=Skills)
     languages: list[LanguageSkill] = Field(default_factory=list)
-    certifications: list[str] = Field(default_factory=list)
+    certifications: list[Certification] = Field(default_factory=list)
+    championships: list[Championship] = Field(default_factory=list)
 
 
 class ResumeResponse(ApiModel):

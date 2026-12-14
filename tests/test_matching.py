@@ -9,7 +9,7 @@ from tests.factories import resume_payload
 def create_job(client: TestClient) -> int:
     payload = {
         "title": "Backend Python",
-        "description": "Requisitos: Python, FastAPI, PostgreSQL, Docker e Kubernetes. Diferencial: AWS.",
+        "description": "Requisitos: Python, FastAPI, PostgreSQL, Docker e Kubernetes. Extra: Terraform.",
     }
     job_id: int = client.post("/api/job-postings", json=payload).json()["id"]
     return job_id
@@ -26,7 +26,7 @@ def test_scores_the_base_resume_against_a_job(client: TestClient, session: Sessi
     body = response.json()
     assert 0 < body["score"] < 100
     assert {"Python", "FastAPI", "PostgreSQL", "Docker"} <= set(body["matchedTerms"])
-    assert {"Kubernetes", "AWS"} <= set(body["missingTerms"])
+    assert {"Kubernetes", "Terraform"} <= set(body["missingTerms"])
 
 
 def test_needs_a_base_resume(client: TestClient, session: Session) -> None:

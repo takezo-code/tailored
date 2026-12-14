@@ -41,6 +41,38 @@ const SECTIONS = {
             }],
         ],
     },
+    projects: {
+        legend: 'Projeto',
+        add: 'Adicionar projeto',
+        remove: 'Remover projeto',
+        rows: [
+            [{ key: 'name', label: 'Nome do projeto' }, { key: 'url', label: 'Link', placeholder: 'github.com/voce/projeto', optional: true }],
+            [{ key: 'technologies', label: 'Tecnologias', type: 'list', placeholder: 'Python, FastAPI, PostgreSQL', hint: 'Separadas por vírgula.' }],
+            [{
+                key: 'highlights', label: 'O que o projeto faz e o que você fez', type: 'lines', rows: 3,
+                hint: 'Uma linha por destaque.',
+            }],
+        ],
+    },
+    certifications: {
+        legend: 'Certificação',
+        add: 'Adicionar certificação',
+        remove: 'Remover certificação',
+        rows: [
+            [{ key: 'name', label: 'Certificação', placeholder: 'AWS Certified Cloud Practitioner' }, { key: 'issuer', label: 'Emitida por', optional: true }],
+            [{ key: 'date', label: 'Data', placeholder: '2024', optional: true }, { key: 'url', label: 'Link de validação', optional: true }],
+        ],
+    },
+    championships: {
+        legend: 'Campeonato',
+        add: 'Adicionar campeonato',
+        remove: 'Remover campeonato',
+        rows: [
+            [{ key: 'name', label: 'Campeonato ou competição', placeholder: 'Hackathon, maratona de programação' }, { key: 'organizer', label: 'Organizador', optional: true }],
+            [{ key: 'date', label: 'Data', optional: true }, { key: 'result', label: 'Resultado', placeholder: '1º lugar, finalista', optional: true }],
+            [{ key: 'highlights', label: 'O que você fez', type: 'lines', rows: 3, hint: 'Uma linha por destaque.' }],
+        ],
+    },
     languages: {
         legend: 'Idioma',
         add: 'Adicionar idioma',
@@ -248,7 +280,9 @@ function readContent(form, editors) {
         education: editors.education.read(),
         skills: editors.skills.read(),
         languages: editors.languages.read(),
-        certifications: lines(value('certifications')),
+        projects: editors.projects.read(),
+        certifications: editors.certifications.read(),
+        championships: editors.championships.read(),
     };
 }
 
@@ -284,6 +318,9 @@ export async function render(view, { refresh }) {
         education: repeatable('education', content.education || []),
         skills: skillsEditor(content.skills || {}),
         languages: repeatable('languages', content.languages || []),
+        projects: repeatable('projects', content.projects || []),
+        certifications: repeatable('certifications', content.certifications || []),
+        championships: repeatable('championships', content.championships || []),
     };
     const input = (name, value, attributes = {}) => h('input', { name, value: value ?? '', autocomplete: 'off', ...attributes });
     const textarea = (name, value, rows) => h('textarea', { name, rows }, value ?? '');
@@ -303,7 +340,16 @@ export async function render(view, { refresh }) {
             h('h2', {}, 'Resumo'),
             field('Resumo profissional', textarea('summary', content.summary, 4))),
         h('section', { class: 'card' }, h('h2', {}, 'Experiências'), editors.experiences.node),
+        h('section', { class: 'card' },
+            h('h2', {}, 'Projetos'),
+            h('p', { class: 'card-intro' }, 'Projetos pessoais, de faculdade ou open source. Para quem está começando, é aqui que o currículo ganha força.'),
+            editors.projects.node),
         h('section', { class: 'card' }, h('h2', {}, 'Formação'), editors.education.node),
+        h('section', { class: 'card' }, h('h2', {}, 'Certificações'), editors.certifications.node),
+        h('section', { class: 'card' },
+            h('h2', {}, 'Campeonatos'),
+            h('p', { class: 'card-intro' }, 'Hackathons, maratonas de programação, CTFs e outras competições.'),
+            editors.championships.node),
         h('section', { class: 'card' },
             h('h2', {}, 'Habilidades'),
             h('p', { class: 'card-intro' }, 'Clique no que você usa. Se faltar algo, digite no campo da categoria.'),
@@ -313,9 +359,6 @@ export async function render(view, { refresh }) {
             h('p', { class: 'card-intro' }, 'Use a escala do Quadro Europeu (CEFR), a mesma que as vagas costumam pedir: B2 para conversar no trabalho, C1 para reuniões e entrevistas sem esforço.'),
             editors.languages.node,
             h('datalist', { id: 'language-names' }, LANGUAGE_NAMES.map(name => h('option', { value: name })))),
-        h('section', { class: 'card' },
-            h('h2', {}, 'Certificações'),
-            field('Certificações', textarea('certifications', (content.certifications || []).join('\n'), 3), 'Uma por linha.')),
         h('p', { class: 'form-error', role: 'alert' }),
         h('div', { class: 'form-footer' },
             resume.updatedAt ? h('small', {}, `Salvo em ${formatDateTime(resume.updatedAt)}`) : null,

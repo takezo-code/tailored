@@ -24,6 +24,9 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
                 "highlights": ["Criou APIs REST em Python com FastAPI e PostgreSQL"],
             }
         ],
+        "projects": [
+            {"name": "Rotas Abertas", "technologies": ["Python", "FastAPI"], "highlights": ["API de rotas"]},
+        ],
         "education": [{"degree": "Análise e Desenvolvimento de Sistemas", "institution": "UFRGS"}],
         "skills": {
             "languages": ["Python"],
@@ -31,6 +34,8 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
             "databases": ["PostgreSQL"],
             "cloud": ["Docker"],
         },
+        "certifications": [{"name": "AWS Cloud Practitioner", "issuer": "Amazon Web Services"}],
+        "championships": [{"name": "Hackathon Floripa", "result": "1º lugar"}],
         "languages": [{"name": "Português", "level": "native"}, {"name": "Inglês", "level": "B2"}],
     }
     payload.update(overrides)

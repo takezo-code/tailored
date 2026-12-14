@@ -76,6 +76,23 @@ def test_rejects_a_language_level_outside_the_cefr_scale(client: TestClient) -> 
     assert response.json()["errors"] == {"languages.0.level": "Valor inválido"}
 
 
+def test_requires_a_name_for_projects_certifications_and_championships(client: TestClient) -> None:
+    payload = resume_payload(
+        projects=[{"name": "", "technologies": ["Go"]}],
+        certifications=[{"name": "", "issuer": "Oracle"}],
+        championships=[{"name": "", "result": "3º lugar"}],
+    )
+
+    response = client.put("/api/resume", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["errors"] == {
+        "projects.0.name": "Não pode ficar vazio",
+        "certifications.0.name": "Não pode ficar vazio",
+        "championships.0.name": "Não pode ficar vazio",
+    }
+
+
 def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
     files = {"file": ("cv.pdf", pdf_with_text("Ana Souza, desenvolvedora Python"), "application/pdf")}
 

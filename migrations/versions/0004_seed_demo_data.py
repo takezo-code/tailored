@@ -55,6 +55,14 @@ DEMO_RESUME = {
             ],
         },
     ],
+    "projects": [
+        {
+            "name": "Feira Livre API",
+            "url": "github.com/marina-costa-demo/feira-livre",
+            "technologies": ["Python", "Flask", "PostgreSQL", "Docker"],
+            "highlights": ["API para feirantes publicarem os preços do dia, com cache em Redis"],
+        }
+    ],
     "education": [
         {
             "degree": "Análise e Desenvolvimento de Sistemas",
@@ -75,7 +83,18 @@ DEMO_RESUME = {
         {"name": "Português", "level": "native"},
         {"name": "Inglês", "level": "B1"},
     ],
-    "certifications": [],
+    "certifications": [
+        {"name": "AWS Certified Cloud Practitioner", "issuer": "Amazon Web Services", "date": "2024"},
+    ],
+    "championships": [
+        {
+            "name": "Hackathon Cidade Inteligente",
+            "organizer": "Prefeitura de São Paulo",
+            "date": "2023",
+            "result": "2º lugar",
+            "highlights": ["Criou em 36 horas a API que cruzava dados abertos de ônibus e clima"],
+        }
+    ],
 }
 
 DEMO_JOBS = [
