@@ -85,12 +85,12 @@ versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
 
 | Módulo | O que faz | Regras de negócio |
 |---|---|---|
-| **Currículo base** | Contato, links, resumo, experiências, projetos, formação, certificações, campeonatos, habilidades e idiomas | Um por instalação; validado campo a campo; o texto do PDF original fica salvo para a IA montar os campos |
+| **Currículo base** | Contato, links, resumo, experiências, projetos, formação, certificações, campeonatos, habilidades e idiomas | Um por instalação; validado campo a campo; o texto do PDF original fica salvo |
 | **Links** | GitHub, LinkedIn, portfólio, GitLab, site e outros, cada um com seu botão | Cada link tem um tipo; no PDF sai só o endereço, que é o que o ATS lê |
 | **Habilidades** | Seis categorias (linguagens, frameworks, bancos de dados, cloud e DevOps, ferramentas, metodologias) com opções para clicar | Categoria desconhecida é recusada; repetidas são removidas sem diferenciar maiúsculas; no PDF, uma linha por categoria |
 | **Idiomas** | Nível na escala do Quadro Europeu (A1 a C2) ou nativo | Qualquer outro nível é recusado; no PDF em inglês, "Nativo" vira "Native" |
 | **Projetos, certificações e campeonatos** | Mesmo modelo de adicionar e remover das experiências | Nome obrigatório; tecnologias do projeto e resultado do campeonato entram na nota de compatibilidade |
-| **Importar PDF** | Lê o texto do currículo que a pessoa já tem | Só PDF, até 5 MB; recusa arquivo vazio e PDF escaneado (sem texto) |
+| **Importar PDF** | Lê o currículo que a pessoa já tem e preenche o formulário: contato, links, experiências, formação, habilidades, idiomas, certificações, projetos e campeonatos | Sem IA: reconhece títulos de seção em PT e EN, datas, cargos e tecnologias do catálogo. Nada é salvo até a pessoa conferir e clicar em Salvar. Só PDF, até 5 MB |
 | **Vagas** | Cadastro pelo texto colado ou por um **print** da vaga | O print passa por OCR em português e inglês; descrição de até 20 mil caracteres; não exclui vaga que tem currículo gerado |
 | **Compatibilidade** | Nota de 0 a 100 entre o currículo e a vaga | Palavras-chave sem stopwords; termos técnicos pesam o dobro; ignora maiúsculas e acentos; mostra o que bate e o que falta |
 | **Geração do PDF** | PDF pronto para ATS no idioma escolhido | Coluna única, fonte embutida, seções com títulos em PT ou EN; guarda a nota antes e depois e os termos que faltam |
@@ -375,12 +375,13 @@ tests/            pytest com PostgreSQL real
 
 ## 🧪 Testes
 
-**38 testes**, rodando no Docker e no GitHub Actions a cada push.
+**48 testes**, rodando no Docker e no GitHub Actions a cada push.
 
 | Arquivo | O que garante |
 |---|---|
 | `test_keywords.py` | Extração de termos, pesos, stopwords, acentos e cálculo da nota |
-| `test_resume.py` | Salvar e ler o currículo base, links, habilidades por categoria, níveis de idioma, seções novas e leitura de texto do PDF |
+| `test_resume.py` | Salvar e ler o currículo base, links, habilidades por categoria, níveis de idioma, seções novas, leitura de texto do PDF e importação como rascunho |
+| `test_parsing.py` | Leitura de currículos em layouts diferentes (brasileiro, inglês, LaTeX e o próprio PDF do Tailored) para os campos do formulário |
 | `test_job_postings.py` | Vagas por texto e por print (OCR de verdade), listagem e exclusão bloqueada |
 | `test_matching.py` | Nota do currículo base contra uma vaga salva |
 | `test_generated_resumes.py` | PDF em português e em inglês, notas antes e depois, download e histórico |
