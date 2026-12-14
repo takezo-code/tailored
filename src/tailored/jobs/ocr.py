@@ -1,14 +1,24 @@
 import io
+import logging
 import re
+from functools import lru_cache
+from typing import Any
 
-import pytesseract
+import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from tailored.errors import InvalidRequestError
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MIN_WIDTH = 1600
-LANGUAGES = "por+eng"
+
+
+@lru_cache
+def engine() -> Any:
+    logging.getLogger("RapidOCR").setLevel(logging.WARNING)
+    from rapidocr import RapidOCR
+
+    return RapidOCR()
 
 
 def image_to_text(data: bytes) -> str:
@@ -22,14 +32,15 @@ def image_to_text(data: bytes) -> str:
     except (UnidentifiedImageError, OSError) as error:
         raise InvalidRequestError("Envie uma imagem PNG, JPG ou WEBP") from error
 
-    text = clean(pytesseract.image_to_string(prepare(image), lang=LANGUAGES))
+    result = engine()(np.asarray(prepare(image)))
+    text = clean("\n".join(result.txts or ()))
     if not text:
         raise InvalidRequestError("Não encontrei texto nesta imagem")
     return text
 
 
 def prepare(image: Image.Image) -> Image.Image:
-    prepared = ImageOps.exif_transpose(image).convert("L")
+    prepared = ImageOps.exif_transpose(image).convert("RGB")
     if prepared.width < MIN_WIDTH:
         scale = MIN_WIDTH / prepared.width
         prepared = prepared.resize((MIN_WIDTH, round(prepared.height * scale)), Image.Resampling.LANCZOS)
