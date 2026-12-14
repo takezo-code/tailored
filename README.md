@@ -152,20 +152,20 @@ O atalho sobe a tela em **http://localhost:8000** e abre o navegador.
 A extensão só entrega as ferramentas ao chat: ela não sobe a tela web. A tela e a extensão usam o
 mesmo banco, então o que você salva numa aparece na outra.
 
-### 4. Pedir a adaptação
+### 4. Preencher o currículo e as vagas
+
+O Tailored começa vazio. Na tela **Currículo**, preencha os seus dados ou importe o PDF do
+currículo que você já tem e confira antes de salvar. Na tela **Vagas**, cole o texto da vaga ou
+envie um print. Também dá para mandar a vaga direto no chat do Claude.
+
+### 5. Pedir a adaptação
 
 Comece uma conversa no Claude Desktop e peça:
 
-> Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
+> Use o Tailored para adaptar meu currículo base para a vaga 1, em inglês.
 
 O Claude confere a nota atual, reescreve sem inventar nada e gera o PDF. O arquivo vai para a pasta
 **Downloads** e também aparece na tela **Gerados**.
-
-### Dados de demonstração
-
-O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend, com um projeto,
-uma certificação e um hackathon) e **duas vagas**, uma em português e uma em inglês. Dá para ver a
-nota, gerar um PDF e testar o conector sem digitar nada.
 
 ### Onde ficam os dados
 
@@ -340,7 +340,7 @@ src/tailored
 ├── jobs/         vagas por texto ou print (OCR)
 ├── matching/     palavras-chave, stopwords e nota de compatibilidade
 ├── documents/    geração do PDF (fpdf2), fontes e títulos em PT/EN
-├── migrations/   0001…0004 (schema + dados de demonstração)
+├── migrations/   0001…0003 (schema)
 ├── static/       index.html, css/, img/, js/app.js, js/pages/*.js
 ├── desktop.py    tailored-app: aplica as migrations, sobe a tela e abre o navegador
 ├── mcp_server.py tailored-mcp: servidor MCP da extensão

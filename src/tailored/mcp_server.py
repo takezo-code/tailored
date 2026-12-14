@@ -37,7 +37,7 @@ Fluxo:
    que ainda faltam.
 """
 
-server = MCPServer("Tailored", instructions=INSTRUCTIONS, version="0.2.0")
+server = MCPServer("Tailored", instructions=INSTRUCTIONS, version="0.3.0")
 
 
 @contextmanager

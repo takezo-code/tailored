@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "tailored",
   "display_name": "Tailored",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Adapta seu currículo para cada vaga e gera um PDF pronto para ATS, em português ou inglês.",
   "long_description": "O Tailored guarda seu currículo base e as vagas que você quer, mede a aderência por palavras-chave e gera um PDF de uma coluna que os ATS leem bem. O Claude reescreve o currículo para a vaga sem inventar nada. O PDF gerado vai para a pasta Downloads. Para ver e editar o currículo e as vagas numa tela, abra o Tailored.exe. Na primeira vez, a instalação baixa as dependências e pode levar alguns minutos.",
   "author": {
