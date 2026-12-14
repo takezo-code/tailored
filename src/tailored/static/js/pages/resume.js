@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { field, formatDateTime, h, pageHead, runAction, showFieldErrors, toast } from '../ui.js';
+import { confirmDialog, errorMessage, field, formatDateTime, h, pageHead, showFieldErrors, toast } from '../ui.js';
 
 const LINK_KINDS = [
     { kind: 'github', label: 'GitHub', placeholder: 'github.com/seu-usuario' },
@@ -285,32 +285,62 @@ function readContent(form, editors) {
     };
 }
 
-function sourcePanel(resume, refresh) {
+function sourcePanel(resume, hasContent, onImported) {
     const file = h('input', { type: 'file', name: 'file', accept: 'application/pdf' });
-    const upload = async () => {
+    const button = h('button', { type: 'button', class: 'button primary' }, 'Importar e preencher');
+    button.addEventListener('click', async () => {
         if (!file.files.length) {
             toast('Escolha o PDF do seu currículo', 'error');
             return;
         }
+        if (hasContent && !await confirmDialog({
+            title: 'Substituir o que está no formulário?',
+            message: 'Os campos vão ser preenchidos com o que o Tailored encontrar no PDF. Nada é salvo até você clicar em Salvar currículo.',
+            confirmLabel: 'Substituir campos',
+        })) {
+            return;
+        }
         const data = new FormData();
         data.append('file', file.files[0]);
-        if (await runAction(() => api.post('/api/resume/source', data), 'Texto do PDF importado')) {
-            refresh();
+        button.disabled = true;
+        button.textContent = 'Lendo o PDF...';
+        try {
+            onImported(await api.post('/api/resume/import', data));
+        } catch (error) {
+            toast(errorMessage(error), 'error');
+            button.disabled = false;
+            button.textContent = 'Importar e preencher';
         }
-    };
+    });
     return h('aside', { class: 'panel' },
         h('h2', {}, 'Importar do PDF'),
-        h('p', {}, 'Envie o currículo que você já tem. O texto fica salvo, e o Claude pode transformar esse texto nos campos ao lado.'),
+        h('p', {}, 'Envie o currículo que você já tem. O Tailored lê o PDF e preenche os campos ao lado para você conferir antes de salvar.'),
         file,
-        h('button', { type: 'button', class: 'button', onclick: upload }, 'Importar texto do PDF'),
+        button,
         resume.sourceText
             ? h('details', { class: 'source' }, h('summary', {}, 'Ver texto importado'), h('pre', {}, resume.sourceText))
             : null);
 }
 
+function importBanner(imported) {
+    if (!imported) {
+        return null;
+    }
+    const found = imported.filled.length
+        ? `Preenchido a partir do PDF: ${imported.filled.join(', ')}.`
+        : 'Não reconheci as seções deste PDF. O texto ficou salvo; preencha os campos ou peça ao Claude para montar o currículo a partir dele.';
+    return h('div', { class: 'import-banner', role: 'status' },
+        h('strong', {}, found),
+        h('span', {}, ' Confira cada campo, ajuste o que vier errado e clique em Salvar currículo. Nada foi salvo ainda.'));
+}
+
 export async function render(view, { refresh }) {
     const [resume, catalog] = await Promise.all([api.get('/api/resume'), api.get('/api/resume/catalog')]);
-    const content = resume.content || { contact: {} };
+    show(view, { resume, catalog, refresh, imported: null });
+}
+
+function show(view, { resume, catalog, refresh, imported }) {
+    const content = imported?.draft || resume.content || { contact: {} };
     const editors = {
         links: linkEditor(content.contact?.links || []),
         experiences: repeatable('experiences', content.experiences || []),
@@ -325,6 +355,7 @@ export async function render(view, { refresh }) {
     const textarea = (name, value, rows) => h('textarea', { name, rows }, value ?? '');
 
     const form = h('form', { class: 'resume-form', novalidate: true },
+        importBanner(imported),
         h('section', { class: 'card' },
             h('h2', {}, 'Dados pessoais'),
             h('div', { class: 'grid two' },
@@ -360,7 +391,7 @@ export async function render(view, { refresh }) {
             h('datalist', { id: 'language-names' }, LANGUAGE_NAMES.map(name => h('option', { value: name })))),
         h('p', { class: 'form-error', role: 'alert' }),
         h('div', { class: 'form-footer' },
-            resume.updatedAt ? h('small', {}, `Salvo em ${formatDateTime(resume.updatedAt)}`) : null,
+            !imported && resume.updatedAt ? h('small', {}, `Salvo em ${formatDateTime(resume.updatedAt)}`) : null,
             h('button', { type: 'submit', class: 'button primary' }, 'Salvar currículo')));
 
     form.addEventListener('submit', async event => {
@@ -377,5 +408,8 @@ export async function render(view, { refresh }) {
 
     view.replaceChildren(
         pageHead('Currículo base', 'É daqui que o Tailored parte para adaptar o currículo a cada vaga. Preencha com tudo o que é verdade sobre você.'),
-        h('div', { class: 'resume-layout' }, form, sourcePanel(resume, refresh)));
+        h('div', { class: 'resume-layout' }, form, sourcePanel(resume, Boolean(resume.content || imported), result => {
+            show(view, { resume: { ...resume, sourceText: result.sourceText }, catalog, refresh, imported: result });
+            view.querySelector('.import-banner')?.scrollIntoView({ block: 'start' });
+        })));
 }
