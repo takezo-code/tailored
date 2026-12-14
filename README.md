@@ -381,7 +381,7 @@ src/tailored
 
 ## 🧪 Testes
 
-**54 testes**, rodando no GitHub Actions a cada push e em qualquer sistema operacional.
+**55 testes**, rodando no GitHub Actions a cada push e em qualquer sistema operacional.
 
 | Arquivo | O que garante |
 |---|---|
