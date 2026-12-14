@@ -63,9 +63,13 @@ versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
 
 ## 🖼️ Telas
 
-| Currículo base | Conectar ao Claude |
+| Currículo base | Habilidades por categoria |
 |---|---|
-| <img src="docs/images/resume.png" alt="Formulário do currículo base com dados pessoais, resumo e o painel para importar o texto de um PDF" width="420"> | <img src="docs/images/connect.png" alt="Passo a passo para conectar o Tailored ao Claude Desktop, com o bloco de configuração MCP e um botão de copiar" width="420"> |
+| <img src="docs/images/resume.png" alt="Formulário do currículo base com dados pessoais, links adicionados por botões de GitHub, LinkedIn e portfólio, e o painel para importar o texto de um PDF" width="420"> | <img src="docs/images/resume-skills.png" alt="Habilidades separadas em linguagens, frameworks, bancos de dados e cloud, com opções para clicar e um campo para adicionar outra" width="420"> |
+
+| Conectar ao Claude |
+|---|
+| <img src="docs/images/connect.png" alt="Passo a passo para conectar o Tailored ao Claude Desktop, com a checagem do que já está pronto e o bloco de configuração para copiar" width="860"> |
 
 | Currículos gerados |
 |---|
@@ -81,7 +85,11 @@ versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
 
 | Módulo | O que faz | Regras de negócio |
 |---|---|---|
-| **Currículo base** | Um currículo estruturado (contato, resumo, experiências, formação, habilidades, idiomas, certificações) | Um por instalação; validado campo a campo; o texto do PDF original fica salvo para a IA montar os campos |
+| **Currículo base** | Contato, links, resumo, experiências, projetos, formação, certificações, campeonatos, habilidades e idiomas | Um por instalação; validado campo a campo; o texto do PDF original fica salvo para a IA montar os campos |
+| **Links** | GitHub, LinkedIn, portfólio, GitLab, site e outros, cada um com seu botão | Cada link tem um tipo; no PDF sai só o endereço, que é o que o ATS lê |
+| **Habilidades** | Seis categorias (linguagens, frameworks, bancos de dados, cloud e DevOps, ferramentas, metodologias) com opções para clicar | Categoria desconhecida é recusada; repetidas são removidas sem diferenciar maiúsculas; no PDF, uma linha por categoria |
+| **Idiomas** | Nível na escala do Quadro Europeu (A1 a C2) ou nativo | Qualquer outro nível é recusado; no PDF em inglês, "Nativo" vira "Native" |
+| **Projetos, certificações e campeonatos** | Mesmo modelo de adicionar e remover das experiências | Nome obrigatório; tecnologias do projeto e resultado do campeonato entram na nota de compatibilidade |
 | **Importar PDF** | Lê o texto do currículo que a pessoa já tem | Só PDF, até 5 MB; recusa arquivo vazio e PDF escaneado (sem texto) |
 | **Vagas** | Cadastro pelo texto colado ou por um **print** da vaga | O print passa por OCR em português e inglês; descrição de até 20 mil caracteres; não exclui vaga que tem currículo gerado |
 | **Compatibilidade** | Nota de 0 a 100 entre o currículo e a vaga | Palavras-chave sem stopwords; termos técnicos pesam o dobro; ignora maiúsculas e acentos; mostra o que bate e o que falta |
@@ -126,8 +134,9 @@ As migrations do Alembic rodam sozinhas quando o container sobe.
 
 ### 3. Dados de demonstração
 
-O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend) e **duas vagas**,
-uma em português e uma em inglês. Dá para ver a nota, gerar um PDF e testar o conector sem digitar nada.
+O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend, com um projeto,
+uma certificação e um hackathon) e **duas vagas**, uma em português e uma em inglês. Dá para ver a
+nota, gerar um PDF e testar o conector sem digitar nada.
 
 ### Parar e recomeçar
 
@@ -147,8 +156,12 @@ docker compose down -v   # para e apaga os dados (o próximo "up" recria a demon
 
 ## 🤖 Conectar ao Claude
 
-Com o Tailored rodando, abra o Claude Desktop, vá em **Configurações → Desenvolvedor → Editar
-configuração** e adicione ao `claude_desktop_config.json`:
+A tela **Conectar ao Claude** tem o passo a passo completo: confere se o Tailored está rodando,
+mostra o bloco para copiar, monta o pedido para a vaga e o idioma que você escolher e explica os
+problemas mais comuns. O resumo:
+
+1. Abra o Claude Desktop e vá em **Configurações → Desenvolvedor → Editar configuração**.
+2. Adicione ao `claude_desktop_config.json`:
 
 ```json
 {
@@ -161,7 +174,7 @@ configuração** e adicione ao `claude_desktop_config.json`:
 }
 ```
 
-Reinicie o Claude Desktop e peça:
+3. Salve e feche o Claude Desktop por completo (ícone perto do relógio → **Sair**). Abra de novo e peça:
 
 > Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
 
@@ -362,12 +375,12 @@ tests/            pytest com PostgreSQL real
 
 ## 🧪 Testes
 
-**33 testes**, rodando no Docker e no GitHub Actions a cada push.
+**38 testes**, rodando no Docker e no GitHub Actions a cada push.
 
 | Arquivo | O que garante |
 |---|---|
 | `test_keywords.py` | Extração de termos, pesos, stopwords, acentos e cálculo da nota |
-| `test_resume.py` | Salvar e ler o currículo base, validação e leitura de texto do PDF |
+| `test_resume.py` | Salvar e ler o currículo base, links, habilidades por categoria, níveis de idioma, seções novas e leitura de texto do PDF |
 | `test_job_postings.py` | Vagas por texto e por print (OCR de verdade), listagem e exclusão bloqueada |
 | `test_matching.py` | Nota do currículo base contra uma vaga salva |
 | `test_generated_resumes.py` | PDF em português e em inglês, notas antes e depois, download e histórico |
