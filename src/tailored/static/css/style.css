@@ -923,3 +923,7 @@ dialog.sheet > h2 {
         transition: none;
     }
 }
+
+.button.download {
+    margin-top: 0.4rem;
+}

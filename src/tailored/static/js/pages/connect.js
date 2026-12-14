@@ -7,10 +7,10 @@ const SERVER = {
 };
 
 const FULL_CONFIG = JSON.stringify({ mcpServers: { tailored: SERVER } }, null, 2);
-const SERVER_ONLY = `"tailored": ${JSON.stringify(SERVER, null, 2)}`;
 
 const BASE_FROM_PDF = 'Use o Tailored para montar meu currículo base a partir do texto que importei do PDF. Me mostre o resultado antes de salvar.';
 const SAVE_JOB = 'Salve esta vaga no Tailored e me diga a nota do meu currículo para ela:\n\n(cole aqui o texto da vaga)';
+const SAVE_JOB_IMAGE = 'Leia a vaga deste print, salve no Tailored e me diga a nota do meu currículo para ela.';
 
 function copyBlock(text, label = 'Copiar') {
     return h('div', { class: 'copy' },
@@ -43,8 +43,8 @@ function readiness(health, resume, jobs) {
         h('h2', {}, 'Antes de começar'),
         h('ul', { class: 'status-list' },
             statusLine(check(health), health
-                ? 'O Tailored está rodando. O Docker Desktop precisa continuar aberto enquanto você usa o Claude.'
-                : 'O Tailored não respondeu. Abra o Docker Desktop e rode docker compose up na pasta do projeto.'),
+                ? 'O Tailored está rodando. Com a extensão instalada, esta tela fica disponível sempre que o Claude Desktop estiver aberto.'
+                : 'O Tailored não respondeu. Abra o Claude Desktop para ele voltar a rodar.'),
             statusLine(check(Boolean(resume?.content || resume?.sourceText)), resume?.content
                 ? 'Seu currículo base está salvo.'
                 : resume?.sourceText
@@ -86,17 +86,23 @@ function step(title, ...body) {
     return h('li', { class: 'card' }, h('h2', {}, title), body);
 }
 
+function downloadButton() {
+    return h('a', { class: 'button primary download', href: '/api/extension', download: 'tailored.mcpb' }, 'Baixar extensão do Tailored');
+}
+
 function troubleshooting() {
     const item = (question, ...answer) => h('details', { class: 'faq' }, h('summary', {}, question), h('div', {}, answer));
     return h('section', { class: 'card' },
         h('h2', {}, 'Deu algum problema?'),
-        item('O Tailored não aparece na lista de conectores',
-            h('p', {}, 'Quase sempre é uma vírgula ou chave faltando no arquivo. Abra o arquivo de novo e compare com o bloco do passo 3. Depois de corrigir, feche o Claude Desktop pelo ícone perto do relógio (Sair) e abra de novo: fechar só a janela não basta.')),
-        item('Aparece "No such container" ou "is not running"',
-            h('p', {}, 'O Tailored não está rodando. Abra o Docker Desktop e, na pasta do projeto, rode:'),
-            copyBlock('docker compose up -d')),
-        item('Aparece "docker" não é reconhecido',
-            h('p', {}, 'O Docker Desktop não está instalado ou não foi aberto desde que o computador ligou. Abra o Docker Desktop, espere ele ficar verde e reinicie o Claude Desktop.')),
+        item('Dei dois cliques no arquivo e nada aconteceu',
+            h('p', {}, 'Abra o Claude Desktop, vá em Configurações (Ctrl + vírgula) e clique em Extensões. Arraste o arquivo tailored.mcpb da pasta Downloads para essa tela, ou use o botão de instalar extensão, e confirme em Instalar.')),
+        item('A instalação está demorando',
+            h('p', {}, 'Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas do Tailored. Pode levar alguns minutos, dependendo da internet. Nas próximas vezes, ele abre na hora.')),
+        item('O Tailored aparece com erro na lista de extensões',
+            h('p', {}, 'Feche o Claude Desktop pelo ícone perto do relógio (Sair) e abra de novo: fechar só a janela não basta. Se o erro continuar, desative e ative a extensão em Configurações, Extensões.')),
+        item('Prefiro rodar pelo Docker',
+            h('p', {}, 'Com o projeto rodando no Docker (docker compose up -d), dá para ligar o Claude Desktop direto ao container. Em Configurações, Desenvolvedor, clique em Editar configuração, abra o arquivo claude_desktop_config.json no Bloco de Notas e cole este bloco. Não use junto com a extensão.'),
+            copyBlock(FULL_CONFIG)),
         item('O Claude pede permissão toda hora',
             h('p', {}, 'É o Claude Desktop confirmando antes de usar uma ferramenta. Na primeira vez, escolha "Permitir sempre" para as ferramentas do Tailored.')),
         item('A nota não subiu muito',
@@ -111,25 +117,23 @@ export async function render(view) {
     ]);
 
     view.replaceChildren(
-        pageHead('Conectar ao Claude', 'O Tailored não usa chave de API. Você liga ele ao Claude Desktop uma única vez, e a partir daí o Claude lê seu currículo e as vagas, reescreve o texto e pede ao Tailored para gerar o PDF.'),
+        pageHead('Conectar ao Claude', 'O Tailored não usa chave de API. Você instala a extensão no Claude Desktop uma única vez, e a partir daí o Claude lê seu currículo e as vagas, reescreve o texto e pede ao Tailored para gerar o PDF.'),
         h('div', { class: 'connect-layout' },
             readiness(health, resume, jobs),
             h('ol', { class: 'steps' },
-                step('Abra a configuração do Claude Desktop',
-                    h('p', {}, 'No Claude Desktop, clique no menu ☰ no canto superior esquerdo, depois em Arquivo e em Configurações (no app em inglês: File e Settings). Também dá para apertar Ctrl + vírgula. Na lista da esquerda, clique em Desenvolvedor (Developer) e depois no botão Editar configuração (Edit Config).'),
-                    h('p', {}, 'Vai abrir uma pasta com o arquivo claude_desktop_config.json. Clique nele com o botão direito, escolha Abrir com e depois Bloco de Notas.')),
-                step('Veja o que tem dentro do arquivo',
-                    h('p', {}, 'Se o arquivo estiver vazio ou tiver só {}, apague tudo e cole este bloco:'),
-                    copyBlock(FULL_CONFIG),
-                    h('p', { class: 'step-note' }, 'Se o arquivo já tiver um "mcpServers" com outros conectores, não apague nada: cole o trecho abaixo logo depois de "mcpServers": { e coloque uma vírgula no fim dele.'),
-                    copyBlock(`${SERVER_ONLY},`, 'Copiar trecho')),
-                step('Salve e reinicie o Claude Desktop',
-                    h('p', {}, 'Salve o arquivo (Ctrl + S). Depois feche o Claude Desktop de verdade: clique com o botão direito no ícone dele perto do relógio do Windows e escolha Sair. Abra o Claude Desktop de novo.')),
+                step('Baixe a extensão',
+                    h('p', {}, 'É um arquivo só, chamado tailored.mcpb. Ele vai para a sua pasta Downloads.'),
+                    downloadButton()),
+                step('Instale no Claude Desktop',
+                    h('p', {}, 'Dê dois cliques no arquivo tailored.mcpb. O Claude Desktop abre e mostra o Tailored: clique em Instalar.'),
+                    h('p', { class: 'step-note' }, 'Na primeira vez, ele baixa o que o Tailored precisa para rodar. Isso pode levar alguns minutos. Não precisa instalar Docker, Python nem mais nada.')),
                 step('Confira se o Tailored apareceu',
-                    h('p', {}, 'Comece uma conversa nova. Clique no botão de ferramentas e conectores, logo abaixo da caixa de mensagem: o tailored deve aparecer na lista, com 7 ferramentas. Se não aparecer, veja "Deu algum problema?" no fim da página.')),
+                    h('p', {}, 'Comece uma conversa nova. Clique no botão de ferramentas e conectores, logo abaixo da caixa de mensagem: o Tailored deve aparecer na lista, com 7 ferramentas. Se não aparecer, veja "Deu algum problema?" no fim da página.')),
                 step('Peça a adaptação',
                     h('p', {}, 'Escolha a vaga e o idioma, copie o pedido e cole no chat. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O link para baixar aparece na resposta e na tela Gerados.'),
                     promptBuilder(jobs),
+                    h('p', { class: 'step-note' }, 'Tem só um print ou foto da vaga? Mande a imagem no chat com este pedido:'),
+                    copyBlock(SAVE_JOB_IMAGE),
                     h('p', { class: 'step-note' }, 'Ainda não montou o currículo base? Importe o seu PDF na tela Currículo e peça:'),
                     copyBlock(BASE_FROM_PDF))),
             troubleshooting()));
