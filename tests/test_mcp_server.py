@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -9,6 +10,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from tailored import mcp_server
+from tailored.config import get_settings
 from tailored.resumes.models import BaseResume
 from tests.factories import resume_payload
 
@@ -44,7 +46,8 @@ def test_exposes_the_resume_tailoring_tools() -> None:
     assert {tool.name for tool in tools} == TOOLS
 
 
-def test_runs_the_whole_tailoring_flow() -> None:
+def test_runs_the_whole_tailoring_flow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "output_dir", tmp_path)
     call("save_base_resume", {"resume": resume_payload()})
     job = call(
         "save_job_posting",
@@ -61,7 +64,20 @@ def test_runs_the_whole_tailoring_flow() -> None:
     assert generated["scoreBefore"] == before["score"]
     assert generated["scoreAfter"] == 100
     assert generated["language"] == "en"
-    assert generated["downloadUrl"] == f"http://localhost:8000/api/generated-resumes/{generated['id']}/pdf"
+    saved = Path(generated["filePath"])
+    assert saved.parent == tmp_path
+    assert saved.name == generated["fileName"]
+    assert saved.read_bytes().startswith(b"%PDF")
+
+
+def test_keeps_an_existing_pdf_with_the_same_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "output_dir", tmp_path)
+    (tmp_path / "resume.pdf").write_bytes(b"old")
+
+    saved = mcp_server.save_pdf("resume.pdf", 7, b"%PDF-new")
+
+    assert saved == tmp_path / "resume-7.pdf"
+    assert (tmp_path / "resume.pdf").read_bytes() == b"old"
 
 
 def test_reports_business_errors_as_tool_errors() -> None:
