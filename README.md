@@ -1,6 +1,9 @@
 <div align="center">
 
-# Tailored
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+  <img src="docs/images/logo.png" alt="Tailored" width="420">
+</picture>
 
 **Seu currículo ajustado para cada vaga, sem inventar nada.<br>A IA que você já assina reescreve, e o Tailored mede, valida e gera um PDF pronto para ATS.**
 
@@ -443,6 +446,11 @@ desfeita no fim.
 ---
 
 ## 👤 Autor
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/takezo-code-dark.png">
+  <img src="docs/images/takezo-code.png" alt="takezo-code" width="220">
+</picture>
 
 Feito por **Gabriel Ribeiro** como parte de um portfólio de projetos backend.
 
