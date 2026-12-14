@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field, StringConstraints, field_validator
 
@@ -137,3 +137,9 @@ class SkillCategoryResponse(ApiModel):
 
 class CatalogResponse(ApiModel):
     skill_categories: list[SkillCategoryResponse]
+
+
+class ImportResponse(ApiModel):
+    source_text: str
+    draft: dict[str, Any]
+    filled: list[str]

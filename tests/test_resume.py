@@ -111,6 +111,23 @@ def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
     assert "desenvolvedora Python" in response.json()["sourceText"]
 
 
+def test_imports_a_pdf_into_a_draft_without_saving_it(client: TestClient) -> None:
+    pdf = pdf_with_text("<h1>Ana Souza</h1><p>ana@example.com</p><h2>Idiomas</h2><p>Inglês - Avançado</p>")
+    files = {"file": ("cv.pdf", pdf, "application/pdf")}
+
+    response = client.post("/api/resume/import", files=files)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["draft"]["name"] == "Ana Souza"
+    assert body["draft"]["contact"]["email"] == "ana@example.com"
+    assert body["draft"]["languages"] == [{"name": "Inglês", "level": "C1"}]
+    assert body["filled"] == ["contato", "idiomas"]
+    saved = client.get("/api/resume").json()
+    assert saved["content"] is None
+    assert "Ana Souza" in saved["sourceText"]
+
+
 def test_rejects_a_file_that_is_not_a_pdf(client: TestClient) -> None:
     files = {"file": ("cv.txt", b"plain text", "text/plain")}
 
