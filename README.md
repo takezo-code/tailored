@@ -7,17 +7,18 @@
 [![CI](https://github.com/takezo-code/tailored/actions/workflows/ci.yml/badge.svg)](https://github.com/takezo-code/tailored/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.167-009688?logo=fastapi&logoColor=white)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-181717)
-![WeasyPrint](https://img.shields.io/badge/PDF-WeasyPrint-1E4E79)
-![Tesseract](https://img.shields.io/badge/OCR-Tesseract-5A5A5A)
+![fpdf2](https://img.shields.io/badge/PDF-fpdf2-1E4E79)
+![RapidOCR](https://img.shields.io/badge/OCR-RapidOCR-5A5A5A)
+![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-extensão-D97757)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
 
 [Sobre](#-sobre-o-projeto) ·
 [Telas](#️-telas) ·
 [Funcionalidades](#-funcionalidades) ·
-[Como rodar](#-como-rodar) ·
-[Conectar ao Claude](#-conectar-ao-claude) ·
+[Como usar](#-como-usar) ·
+[Docker](#-rodar-pelo-docker-desenvolvimento) ·
 [API](#-explorando-a-api) ·
 [Arquitetura](#-arquitetura) ·
 [Decisões](#-decisões-técnicas) ·
@@ -57,7 +58,8 @@ Decisões de produto que guiaram o projeto:
   idioma.
 
 É um projeto do meu portfólio backend, desta vez em Python: API com FastAPI, banco
-versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
+versionado, OCR, geração de PDF e um servidor MCP empacotado como extensão do Claude Desktop, que
+qualquer pessoa instala com dois cliques.
 
 ---
 
@@ -69,7 +71,7 @@ versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
 
 | Conectar ao Claude |
 |---|
-| <img src="docs/images/connect.png" alt="Passo a passo para conectar o Tailored ao Claude Desktop, com a checagem do que já está pronto e o bloco de configuração para copiar" width="860"> |
+| <img src="docs/images/connect.png" alt="Passo a passo para conectar o Tailored ao Claude Desktop, com a checagem do que já está pronto e o botão para baixar a extensão" width="860"> |
 
 | Currículos gerados |
 |---|
@@ -91,7 +93,7 @@ versionado, OCR, geração de PDF, um servidor MCP e testes com PostgreSQL real.
 | **Idiomas** | Nível na escala do Quadro Europeu (A1 a C2) ou nativo | Qualquer outro nível é recusado; no PDF em inglês, "Nativo" vira "Native" |
 | **Projetos, certificações e campeonatos** | Mesmo modelo de adicionar e remover das experiências | Nome obrigatório; tecnologias do projeto e resultado do campeonato entram na nota de compatibilidade |
 | **Importar PDF** | Lê o currículo que a pessoa já tem e preenche o formulário: contato, links, experiências, formação, habilidades, idiomas, certificações, projetos e campeonatos | Sem IA: reconhece títulos de seção em PT e EN, datas, cargos e tecnologias do catálogo. Nada é salvo até a pessoa conferir e clicar em Salvar. Só PDF, até 5 MB |
-| **Vagas** | Cadastro pelo texto colado ou por um **print** da vaga | O print passa por OCR em português e inglês; descrição de até 20 mil caracteres; não exclui vaga que tem currículo gerado |
+| **Vagas** | Cadastro pelo texto colado ou por um **print** da vaga | O print passa por OCR (RapidOCR) em português e inglês; no chat, o próprio Claude lê o print; descrição de até 20 mil caracteres; não exclui vaga que tem currículo gerado |
 | **Compatibilidade** | Nota de 0 a 100 entre o currículo e a vaga | Palavras-chave sem stopwords; termos técnicos pesam o dobro; ignora maiúsculas e acentos; mostra o que bate e o que falta |
 | **Geração do PDF** | PDF pronto para ATS no idioma escolhido | Coluna única, fonte embutida, seções com títulos em PT ou EN; guarda a nota antes e depois e os termos que faltam |
 | **Histórico** | Lista dos currículos gerados com download | O PDF fica guardado no banco; cada geração guarda a cópia do conteúdo usado |
@@ -102,25 +104,51 @@ currículo e busca automática de vagas.
 
 ---
 
-## 🚀 Como rodar
+## 🚀 Como usar
 
-### Pré-requisitos
+O jeito mais fácil é como **extensão do Claude Desktop**. Não precisa de Docker, Python nem de editar
+arquivo de configuração.
 
-| Ferramenta | Para quê |
+1. Baixe o arquivo `tailored.mcpb` (na tela **Conectar ao Claude** do app, botão **Baixar extensão**).
+2. Dê dois cliques nele. O Claude Desktop abre e mostra o Tailored: clique em **Instalar**.
+3. Comece uma conversa e peça:
+
+> Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
+
+Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas (cerca de 200 MB). Depois disso, o
+Tailored abre junto com ele, e a tela web fica em **http://localhost:8000** enquanto o Claude Desktop
+estiver aberto. Os dados ficam em `~/.tailored/tailored.db`.
+
+Para gerar o arquivo da extensão a partir do código:
+
+```bash
+python -m tailored.extension dist/tailored.mcpb
+```
+
+### Ferramentas do conector
+
+| Ferramenta | O que faz |
 |---|---|
-| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Sobe o PostgreSQL e a aplicação, com OCR e gerador de PDF já instalados. É o único pré-requisito |
-| [Claude Desktop](https://claude.ai/download) | Só para a adaptação com IA. Sem ele, o app ainda calcula a nota e gera o PDF do currículo base |
+| `get_base_resume` | Lê o currículo base e o texto extraído do PDF |
+| `save_base_resume` | Salva o currículo estruturado (útil logo depois de importar o PDF) |
+| `list_job_postings` | Lista as vagas salvas |
+| `get_job_posting` | Lê uma vaga com a descrição completa |
+| `save_job_posting` | Salva uma vaga colada no chat ou lida de um print pela própria IA |
+| `score_match` | Calcula a nota de um currículo para uma vaga (o base, se nenhum for enviado) |
+| `generate_resume` | Gera o PDF no idioma escolhido e devolve a nota antes e depois e o link de download |
 
-### 1. Clonar
+O conector também traz instruções com o fluxo: ver a nota, reescrever sem inventar, conferir a nova
+nota e gerar o PDF.
+
+---
+
+## 🐳 Rodar pelo Docker (desenvolvimento)
+
+O Docker é o ambiente de desenvolvimento e de testes. Também dá para usar o app por ele.
 
 ```bash
 git clone https://github.com/takezo-code/tailored.git
 cd tailored
-```
-
-### 2. Subir tudo
-
-```bash
 docker compose up --build
 ```
 
@@ -129,10 +157,13 @@ docker compose up --build
 | http://localhost:8000 | A aplicação |
 | http://localhost:8000/api/docs | Documentação interativa da API (Swagger UI) |
 | http://localhost:8000/api/health | Health check |
+| http://localhost:8000/api/extension | O arquivo da extensão para o Claude Desktop |
 
-As migrations do Alembic rodam sozinhas quando o container sobe.
+As migrations do Alembic rodam sozinhas quando o container sobe. Para ligar o Claude Desktop ao
+container em vez de usar a extensão, a tela **Conectar ao Claude** tem o bloco de configuração com
+`docker exec` (em "Deu algum problema?"). Não use os dois juntos.
 
-### 3. Dados de demonstração
+### Dados de demonstração
 
 O banco já nasce com um **currículo fictício** (Marina Costa, desenvolvedora backend, com um projeto,
 uma certificação e um hackathon) e **duas vagas**, uma em português e uma em inglês. Dá para ver a
@@ -149,51 +180,9 @@ docker compose down -v   # para e apaga os dados (o próximo "up" recria a demon
 
 | Variável | Padrão |
 |---|---|
-| `TAILORED_DATABASE_URL` | `postgresql+psycopg://tailored:tailored@localhost:5435/tailored` |
+| `TAILORED_DATABASE_URL` | `sqlite:///~/.tailored/tailored.db` (no Docker, `sqlite:////data/tailored.db`) |
 | `TAILORED_PUBLIC_URL` | `http://localhost:8000` (usado no link de download que o conector devolve) |
-
----
-
-## 🤖 Conectar ao Claude
-
-A tela **Conectar ao Claude** tem o passo a passo completo: confere se o Tailored está rodando,
-mostra o bloco para copiar, monta o pedido para a vaga e o idioma que você escolher e explica os
-problemas mais comuns. O resumo:
-
-1. Abra o Claude Desktop e vá em **Configurações → Desenvolvedor → Editar configuração**.
-2. Adicione ao `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "tailored": {
-      "command": "docker",
-      "args": ["exec", "-i", "tailored-app-1", "python", "-m", "tailored.mcp_server"]
-    }
-  }
-}
-```
-
-3. Salve e feche o Claude Desktop por completo (ícone perto do relógio → **Sair**). Abra de novo e peça:
-
-> Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
-
-O conector não precisa de Python na máquina: ele roda dentro do container que já está de pé.
-
-### Ferramentas do conector
-
-| Ferramenta | O que faz |
-|---|---|
-| `get_base_resume` | Lê o currículo base e o texto extraído do PDF |
-| `save_base_resume` | Salva o currículo estruturado (útil logo depois de importar o PDF) |
-| `list_job_postings` | Lista as vagas salvas |
-| `get_job_posting` | Lê uma vaga com a descrição completa |
-| `save_job_posting` | Salva uma vaga colada no chat ou lida de um print pela própria IA |
-| `score_match` | Calcula a nota de um currículo para uma vaga (o base, se nenhum for enviado) |
-| `generate_resume` | Gera o PDF no idioma escolhido e devolve a nota antes e depois e o link de download |
-
-O conector também traz um prompt pronto, `tailor_resume`, e instruções com o fluxo: ver a nota, reescrever
-sem inventar, conferir a nova nota e gerar o PDF.
+| `TAILORED_SOURCE_DIR` | pasta do projeto, usada para montar o arquivo da extensão |
 
 ---
 
@@ -275,7 +264,7 @@ de entrada para os mesmos services:
 
 ```
  Navegador (HTML + CSS + JS modules)        Claude Desktop (ou outro cliente MCP)
-        │  fetch / JSON                             │  stdio (docker exec)
+        │  fetch / JSON                             │  stdio (extensão .mcpb)
         ▼                                           ▼
  ┌───────────────────────────┐        ┌───────────────────────────┐
  │ Routers FastAPI           │        │ Servidor MCP (7 tools)    │
@@ -286,14 +275,14 @@ de entrada para os mesmos services:
  │ Services   ResumeService, JobPostingService, MatchingService,
  │            DocumentService
  │   ├─ Regras puras: extract_terms, score (palavras-chave)
- │   ├─ pdfplumber (texto do PDF) · Tesseract (OCR do print)
- │   └─ Jinja2 + WeasyPrint (PDF pronto para ATS)
+ │   ├─ pdfplumber (texto do PDF) · RapidOCR (OCR do print)
+ │   └─ fpdf2 + DejaVu Sans (PDF pronto para ATS)
  ├──────────────────────────────────────────────────────────────┤
  │ SQLAlchemy 2.0 (modelos e consultas)
  └──────────────────────────────────────────────────────────────┘
                                   │
                                   ▼
-               PostgreSQL 17  (schema versionado pelo Alembic)
+               SQLite  (schema versionado pelo Alembic)
 ```
 
 ### Modelo de dados
@@ -304,9 +293,9 @@ erDiagram
 
     BASE_RESUME {
         smallint id PK "sempre 1"
-        jsonb content "nullable"
+        json content "nullable"
         text source_text "texto do PDF, nullable"
-        timestamptz updated_at
+        datetime updated_at
     }
     JOB_POSTINGS {
         bigint id PK
@@ -314,19 +303,19 @@ erDiagram
         varchar company "nullable"
         text description
         varchar source "TEXT | IMAGE"
-        timestamptz created_at
+        datetime created_at
     }
     GENERATED_RESUMES {
         bigint id PK
         bigint job_posting_id FK
         varchar language "pt | en"
-        jsonb content
+        json content
         smallint score_before
         smallint score_after
-        jsonb missing_terms
+        json missing_terms
         varchar file_name
-        bytea pdf
-        timestamptz created_at
+        blob pdf
+        datetime created_at
     }
 ```
 
@@ -337,14 +326,16 @@ src/tailored
 ├── resumes/      currículo base e leitura do PDF enviado
 ├── jobs/         vagas por texto ou print (OCR)
 ├── matching/     palavras-chave, stopwords e nota de compatibilidade
-├── documents/    geração do PDF, template ATS e títulos em PT/EN
+├── documents/    geração do PDF (fpdf2), fontes e títulos em PT/EN
+├── migrations/   0001…0004 (schema + dados de demonstração)
 ├── static/       index.html, css/, js/app.js, js/pages/*.js
-├── mcp_server.py servidor MCP com as ferramentas e as instruções
+├── mcp_server.py servidor MCP; também aplica as migrations e sobe a tela web
+├── extension.py  monta o arquivo .mcpb da extensão
 ├── errors.py     Problem Details e mensagens de validação em português
 └── main.py       criação do app FastAPI
 
-migrations/       0001…0004 (schema + dados de demonstração)
-tests/            pytest com PostgreSQL real
+extension/        manifest.json da extensão do Claude Desktop
+tests/            pytest com SQLite e migrations aplicadas
 ```
 
 ---
@@ -355,9 +346,10 @@ tests/            pytest com PostgreSQL real
 |---|---|---|
 | [001](docs/adr/001-mcp-em-vez-de-chave-de-api.md) | Servidor MCP em vez de chave de API | A IA que a pessoa já assina faz a escrita; nenhum segredo e nenhum custo por uso |
 | [002](docs/adr/002-nota-por-palavras-chave.md) | Nota por palavras-chave, sem IA | Determinística, explicável e independente de quem reescreveu |
-| [003](docs/adr/003-pdf-guardado-no-banco.md) | PDF guardado no PostgreSQL | Registro e arquivo na mesma transação, sem pasta compartilhada |
-| [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | Tesseract e WeasyPrint sem instalação manual; PDF igual em qualquer máquina |
+| [003](docs/adr/003-pdf-guardado-no-banco.md) | PDF guardado no banco | Registro e arquivo na mesma transação, sem pasta compartilhada |
+| [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | Mesmo ambiente para testes, CI e app; o uso passou para a extensão (006) |
 | [005](docs/adr/005-curriculo-base-unico.md) | Um currículo base em JSON estruturado | Um formato só para API, MCP, formulário e template |
+| [006](docs/adr/006-extensao-sem-docker.md) | Extensão do Claude Desktop, sem Docker para usar | SQLite, fpdf2 e RapidOCR instalam pelo pip; dois cliques para começar |
 
 **Outras escolhas:**
 
@@ -366,8 +358,8 @@ tests/            pytest com PostgreSQL real
 - **Restrições no banco também:** `CHECK` para idioma, origem da vaga, notas de 0 a 100 e a linha
   única do currículo base.
 - **PDF carregado sob demanda** (`deferred`): a listagem nunca lê os bytes do arquivo.
-- **OCR com pré-processamento**: o print vira tons de cinza e é ampliado antes do Tesseract, que lê
-  português e inglês.
+- **OCR com pré-processamento**: o print é ampliado antes do RapidOCR, que lê português e inglês
+  com acentos e já traz os modelos no pacote.
 - **Tipagem estrita**: `mypy --strict` e `ruff` no mesmo script que roda os testes.
 - **Nenhum `innerHTML`** no front: tudo é criado com `document.createElement`.
 
@@ -375,7 +367,7 @@ tests/            pytest com PostgreSQL real
 
 ## 🧪 Testes
 
-**48 testes**, rodando no Docker e no GitHub Actions a cada push.
+**50 testes**, rodando no Docker e no GitHub Actions a cada push.
 
 | Arquivo | O que garante |
 |---|---|
@@ -386,6 +378,7 @@ tests/            pytest com PostgreSQL real
 | `test_matching.py` | Nota do currículo base contra uma vaga salva |
 | `test_generated_resumes.py` | PDF em português e em inglês, notas antes e depois, download e histórico |
 | `test_mcp_server.py` | Ferramentas expostas, fluxo completo pelo MCP e erros como mensagem para a IA |
+| `test_extension.py` | Arquivo da extensão com manifesto, código, fontes e migrations, e versão igual à do pacote |
 | `test_health.py` | Health check e 404 para rota inexistente da API |
 
 ```bash
@@ -393,8 +386,8 @@ docker compose --profile test run --rm tests
 ```
 
 O comando roda `ruff`, `ruff format --check`, `mypy --strict` e `pytest`. Os testes usam um
-**PostgreSQL 17 de verdade**, com as migrations aplicadas, e cada teste roda dentro de uma transação
-que é desfeita no fim.
+banco **SQLite** novo, com as migrations aplicadas, e cada teste roda dentro de uma transação que é
+desfeita no fim.
 
 ---
 
@@ -403,9 +396,9 @@ que é desfeita no fim.
 | Camada | Tecnologias |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic v2, pydantic-settings, Uvicorn |
-| Banco | PostgreSQL 17, SQLAlchemy 2.0, psycopg 3, Alembic |
-| IA | Servidor MCP (SDK oficial `mcp`), usado pelo Claude Desktop |
-| Documentos | pdfplumber (leitura), Jinja2 + WeasyPrint (geração), Tesseract + Pillow (OCR) |
+| Banco | SQLite, SQLAlchemy 2.0, Alembic |
+| IA | Servidor MCP (SDK oficial `mcp`), empacotado como extensão `.mcpb` do Claude Desktop |
+| Documentos | pdfplumber (leitura), fpdf2 (geração), RapidOCR + Pillow (OCR) |
 | Front | HTML, CSS, JavaScript (ES modules) |
 | Qualidade | pytest, httpx, ruff, mypy (strict) |
 | Infra | Docker (multi-stage), Docker Compose, GitHub Actions |
@@ -418,8 +411,9 @@ que é desfeita no fim.
 |---|---|---|
 | **Usuários** | Uma pessoa, sem login | Autenticação, `user_id` nas tabelas e um currículo base por usuário |
 | **Nota** | Palavras exatas, sem sinônimos | Dicionário de sinônimos (`Postgres` = `PostgreSQL`) e radicais (`construir` = `construiu`) |
-| **PDFs** | Guardados no PostgreSQL | Storage de objetos (S3, MinIO) e só a chave no banco |
-| **Conector** | MCP local via `docker exec` | MCP por HTTP com autenticação, para usar pelo Claude na web |
+| **Banco** | SQLite, um arquivo por instalação | PostgreSQL, com o mesmo modelo e as mesmas migrations |
+| **PDFs** | Guardados no banco | Storage de objetos (S3, MinIO) e só a chave no banco |
+| **Conector** | Extensão local do Claude Desktop | MCP por HTTP com autenticação, para usar pelo Claude na web |
 | **Modelos** | Um layout de currículo | Vários layouts, todos testados contra leitores de ATS |
 | **Front** | JS puro | Framework com build e testes de interface |
 
