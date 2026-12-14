@@ -119,14 +119,19 @@ Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas (cerca de 200 
 dá as ferramentas ao chat: ela não sobe a tela web. O PDF gerado vai para a pasta **Downloads**. Os
 dados ficam em `~/.tailored/tailored.db`.
 
-### Abrir a tela do Tailored (Tailored.exe)
+### Abrir a tela do Tailored (Tailored.bat)
 
-Para ver e editar o currículo, as vagas e os PDFs gerados, abra o **Tailored.exe**. Ele sobe a tela em
-**http://localhost:8000** e abre o navegador. Para encerrar, feche a janela dele. Se ele já estiver
-aberto, um segundo clique só abre o navegador de novo. O app e a extensão usam o mesmo banco.
+Para ver e editar o currículo, as vagas e os PDFs gerados, clone o projeto e dê dois cliques no
+**`Tailored.bat`**, na raiz. Ele sobe a tela em **http://localhost:8000** e abre o navegador. Para
+encerrar, feche a janela dele. Se o Tailored já estiver aberto, um segundo clique só abre o navegador
+de novo. O app e a extensão usam o mesmo banco.
 
-O executável é montado pelo workflow **Desktop app** do GitHub Actions (artefato `Tailored-windows`,
-uma pasta com o `Tailored.exe`). Para montar na própria máquina:
+O `.bat` usa o [uv](https://docs.astral.sh/uv/). Se ele não estiver instalado, o próprio `.bat`
+instala. Na primeira vez, o uv baixa o Python e as bibliotecas, então leva alguns minutos; nas
+próximas, abre na hora.
+
+Também dá para montar um **Tailored.exe** que não precisa do uv. O workflow **Desktop app** do GitHub
+Actions monta (artefato `Tailored-windows`). Para montar na própria máquina:
 
 ```bash
 pip install . pyinstaller
