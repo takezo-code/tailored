@@ -4,6 +4,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from tailored.resumes.models import BaseResume
+from tailored.resumes.schemas import Skills
 from tests.factories import pdf_with_text, resume_payload
 
 
@@ -91,6 +92,14 @@ def test_requires_a_name_for_projects_certifications_and_championships(client: T
         "certifications.0.name": "Não pode ficar vazio",
         "championships.0.name": "Não pode ficar vazio",
     }
+
+
+def test_catalog_lists_one_group_per_skill_category(client: TestClient) -> None:
+    response = client.get("/api/resume/catalog")
+
+    categories = response.json()["skillCategories"]
+    assert [category["key"] for category in categories] == list(Skills.model_fields)
+    assert "Python" in categories[0]["options"]
 
 
 def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:

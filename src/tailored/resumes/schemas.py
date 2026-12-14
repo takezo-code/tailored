@@ -127,3 +127,13 @@ class ResumeResponse(ApiModel):
     content: ResumeContent | None
     source_text: str | None
     updated_at: datetime | None
+
+
+class SkillCategoryResponse(ApiModel):
+    key: str
+    label: str
+    options: list[str]
+
+
+class CatalogResponse(ApiModel):
+    skill_categories: list[SkillCategoryResponse]

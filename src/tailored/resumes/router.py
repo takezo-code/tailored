@@ -1,7 +1,8 @@
 from fastapi import APIRouter, UploadFile
 
+from tailored.resumes.catalog import SKILL_CATEGORIES
 from tailored.resumes.pdf_text import extract_text
-from tailored.resumes.schemas import ResumeContent, ResumeResponse
+from tailored.resumes.schemas import CatalogResponse, ResumeContent, ResumeResponse, SkillCategoryResponse
 from tailored.resumes.service import ResumeServiceDep
 
 router = APIRouter(prefix="/api/resume", tags=["resume"])
@@ -10,6 +11,16 @@ router = APIRouter(prefix="/api/resume", tags=["resume"])
 @router.get("")
 def get_resume(service: ResumeServiceDep) -> ResumeResponse:
     return service.current()
+
+
+@router.get("/catalog")
+def get_catalog() -> CatalogResponse:
+    return CatalogResponse(
+        skill_categories=[
+            SkillCategoryResponse(key=category.key, label=category.label, options=list(category.options))
+            for category in SKILL_CATEGORIES
+        ]
+    )
 
 
 @router.put("")

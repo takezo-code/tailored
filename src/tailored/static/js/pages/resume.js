@@ -1,5 +1,4 @@
 import { api } from '../api.js';
-import { SKILL_CATEGORIES } from '../catalog.js';
 import { field, formatDateTime, h, pageHead, runAction, showFieldErrors, toast } from '../ui.js';
 
 const LINK_KINDS = [
@@ -207,8 +206,8 @@ function linkEditor(links) {
     };
 }
 
-function skillsEditor(skills) {
-    const state = Object.fromEntries(SKILL_CATEGORIES.map(category => [category.key, [...(skills[category.key] || [])]]));
+function skillsEditor(skills, categories) {
+    const state = Object.fromEntries(categories.map(category => [category.key, [...(skills[category.key] || [])]]));
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
     const group = category => {
@@ -258,7 +257,7 @@ function skillsEditor(skills) {
     };
 
     return {
-        node: h('div', { class: 'skill-groups' }, SKILL_CATEGORIES.map(group)),
+        node: h('div', { class: 'skill-groups' }, categories.map(group)),
         read: () => ({ ...state }),
     };
 }
@@ -310,13 +309,13 @@ function sourcePanel(resume, refresh) {
 }
 
 export async function render(view, { refresh }) {
-    const resume = await api.get('/api/resume');
+    const [resume, catalog] = await Promise.all([api.get('/api/resume'), api.get('/api/resume/catalog')]);
     const content = resume.content || { contact: {} };
     const editors = {
         links: linkEditor(content.contact?.links || []),
         experiences: repeatable('experiences', content.experiences || []),
         education: repeatable('education', content.education || []),
-        skills: skillsEditor(content.skills || {}),
+        skills: skillsEditor(content.skills || {}, catalog.skillCategories),
         languages: repeatable('languages', content.languages || []),
         projects: repeatable('projects', content.projects || []),
         certifications: repeatable('certifications', content.certifications || []),
