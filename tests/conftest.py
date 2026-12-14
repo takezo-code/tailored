@@ -1,3 +1,5 @@
+import os
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -12,6 +14,8 @@ from tailored.database import get_engine, get_session
 from tailored.main import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
+TEST_DATABASE = Path(tempfile.mkdtemp(prefix="tailored-tests-")) / "tailored.db"
+os.environ["TAILORED_DATABASE_URL"] = f"sqlite:///{TEST_DATABASE.as_posix()}"
 
 
 @pytest.fixture(scope="session")

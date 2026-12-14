@@ -1,10 +1,10 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, String, Text, func
+from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from tailored.database import Base
+from tailored.database import Base, UtcDateTime, utc_now
 
 
 class JobSource(StrEnum):
@@ -20,4 +20,4 @@ class JobPosting(Base):
     company: Mapped[str | None] = mapped_column(String(120))
     description: Mapped[str] = mapped_column(Text)
     source: Mapped[JobSource] = mapped_column(String(10))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)

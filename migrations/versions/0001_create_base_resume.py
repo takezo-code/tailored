@@ -6,7 +6,6 @@ Revises:
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects.postgresql import JSONB
 
 revision = "0001"
 down_revision = None
@@ -18,7 +17,7 @@ def upgrade() -> None:
     op.create_table(
         "base_resume",
         sa.Column("id", sa.Integer, primary_key=True),
-        sa.Column("content", JSONB),
+        sa.Column("content", sa.JSON),
         sa.Column("source_text", sa.Text),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.CheckConstraint("id = 1", name="base_resume_single_row"),

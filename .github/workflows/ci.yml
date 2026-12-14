@@ -8,22 +8,6 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: tailored_test
-          POSTGRES_USER: tailored
-          POSTGRES_PASSWORD: tailored
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U tailored -d tailored_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      TAILORED_DATABASE_URL: postgresql+psycopg://tailored:tailored@localhost:5432/tailored_test
     steps:
       - uses: actions/checkout@v4
 

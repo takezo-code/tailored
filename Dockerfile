@@ -38,7 +38,7 @@ RUN pip install .
 COPY alembic.ini ./
 COPY migrations ./migrations
 
-RUN useradd --create-home --uid 1001 tailored
+RUN useradd --create-home --uid 1001 tailored && mkdir /data && chown tailored /data
 USER tailored
 
 EXPOSE 8000

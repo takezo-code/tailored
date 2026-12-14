@@ -1,9 +1,8 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine
 
-from tailored.config import get_settings
+from tailored.database import get_engine
 
 config = context.config
 if config.config_file_name is not None:
@@ -11,9 +10,8 @@ if config.config_file_name is not None:
 
 
 def run_migrations() -> None:
-    engine = create_engine(get_settings().database_url)
-    with engine.connect() as connection:
-        context.configure(connection=connection)
+    with get_engine().connect() as connection:
+        context.configure(connection=connection, render_as_batch=True)
         with context.begin_transaction():
             context.run_migrations()
 

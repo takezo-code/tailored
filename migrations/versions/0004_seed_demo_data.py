@@ -139,7 +139,7 @@ DEMO_JOBS = [
 def upgrade() -> None:
     connection = op.get_bind()
     connection.execute(
-        sa.text("INSERT INTO base_resume (id, content) VALUES (1, CAST(:content AS jsonb))"),
+        sa.text("INSERT INTO base_resume (id, content) VALUES (1, :content)"),
         {"content": json.dumps(DEMO_RESUME, ensure_ascii=False)},
     )
     for job in DEMO_JOBS:
