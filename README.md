@@ -115,9 +115,25 @@ arquivo de configuração.
 
 > Use o Tailored para adaptar meu currículo base para a vaga 2, em inglês.
 
-Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas (cerca de 200 MB). Depois disso, o
-Tailored abre junto com ele, e a tela web fica em **http://localhost:8000** enquanto o Claude Desktop
-estiver aberto. Os dados ficam em `~/.tailored/tailored.db`.
+Na primeira vez, o Claude Desktop baixa o Python e as bibliotecas (cerca de 200 MB). A extensão só
+dá as ferramentas ao chat: ela não sobe a tela web. O PDF gerado vai para a pasta **Downloads**. Os
+dados ficam em `~/.tailored/tailored.db`.
+
+### Abrir a tela do Tailored (Tailored.exe)
+
+Para ver e editar o currículo, as vagas e os PDFs gerados, abra o **Tailored.exe**. Ele sobe a tela em
+**http://localhost:8000** e abre o navegador. Para encerrar, feche a janela dele. Se ele já estiver
+aberto, um segundo clique só abre o navegador de novo. O app e a extensão usam o mesmo banco.
+
+O executável é montado pelo workflow **Desktop app** do GitHub Actions (artefato `Tailored-windows`,
+uma pasta com o `Tailored.exe`). Para montar na própria máquina:
+
+```bash
+pip install . pyinstaller
+pyinstaller --noconfirm packaging/tailored.spec
+```
+
+O resultado fica em `dist/Tailored/Tailored.exe`.
 
 Para gerar o arquivo da extensão a partir do código:
 
@@ -135,7 +151,7 @@ python -m tailored.extension dist/tailored.mcpb
 | `get_job_posting` | Lê uma vaga com a descrição completa |
 | `save_job_posting` | Salva uma vaga colada no chat ou lida de um print pela própria IA |
 | `score_match` | Calcula a nota de um currículo para uma vaga (o base, se nenhum for enviado) |
-| `generate_resume` | Gera o PDF no idioma escolhido e devolve a nota antes e depois e o link de download |
+| `generate_resume` | Gera o PDF no idioma escolhido, salva na pasta Downloads e devolve a nota antes e depois |
 
 O conector também traz instruções com o fluxo: ver a nota, reescrever sem inventar, conferir a nova
 nota e gerar o PDF.
@@ -181,7 +197,8 @@ docker compose down -v   # para e apaga os dados (o próximo "up" recria a demon
 | Variável | Padrão |
 |---|---|
 | `TAILORED_DATABASE_URL` | `sqlite:///~/.tailored/tailored.db` (no Docker, `sqlite:////data/tailored.db`) |
-| `TAILORED_PUBLIC_URL` | `http://localhost:8000` (usado no link de download que o conector devolve) |
+| `TAILORED_PUBLIC_URL` | `http://localhost:8000` (endereço em que o Tailored.exe abre a tela) |
+| `TAILORED_OUTPUT_DIR` | `~/Downloads` (onde o conector salva o PDF gerado) |
 | `TAILORED_SOURCE_DIR` | pasta do projeto, usada para montar o arquivo da extensão |
 
 ---
@@ -350,6 +367,7 @@ tests/            pytest com SQLite e migrations aplicadas
 | [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | Mesmo ambiente para testes, CI e app; o uso passou para a extensão (006) |
 | [005](docs/adr/005-curriculo-base-unico.md) | Um currículo base em JSON estruturado | Um formato só para API, MCP, formulário e template |
 | [006](docs/adr/006-extensao-sem-docker.md) | Extensão do Claude Desktop, sem Docker para usar | SQLite, fpdf2 e RapidOCR instalam pelo pip; dois cliques para começar |
+| [007](docs/adr/007-tela-web-no-executavel.md) | Tela web no Tailored.exe, não na extensão | A extensão não ocupa a porta 8000 toda vez que o Claude Desktop abre; a tela abre só quando a pessoa quer |
 
 **Outras escolhas:**
 
