@@ -111,11 +111,11 @@ currículo e busca automática de vagas.
 
 | Ferramenta | Para quê |
 |---|---|
-| Windows | O `Tailored.bat` é um atalho do Windows (em outros sistemas, veja [Desenvolvimento](#️-desenvolvimento)) |
+| Windows, Linux ou macOS | Cada sistema tem o seu atalho na pasta `launchers/` |
 | Git | Clonar o projeto |
 | [Claude Desktop](https://claude.ai/download) | A parte de IA: o Claude reescreve o currículo usando o Tailored |
 
-Python e bibliotecas não precisam ser instalados à mão: o `Tailored.bat` cuida disso.
+Python e bibliotecas não precisam ser instalados à mão: o atalho cuida disso.
 
 ### 1. Clonar
 
@@ -125,12 +125,19 @@ git clone https://github.com/takezo-code/tailored.git
 
 ### 2. Abrir a tela
 
-Dê dois cliques no **`Tailored.bat`**, na pasta do projeto. Ele sobe a tela em
-**http://localhost:8000** e abre o navegador.
+Abra o atalho do seu sistema, dentro da pasta **`launchers/`**:
+
+| Sistema | Atalho | Como abrir |
+|---|---|---|
+| Windows | `launchers/windows/Tailored.bat` | Dois cliques |
+| macOS | `launchers/macos/Tailored.command` | Dois cliques (na primeira vez, clique com o botão direito → Abrir) |
+| Linux | `launchers/linux/tailored.sh` | No terminal: `./launchers/linux/tailored.sh` |
+
+O atalho sobe a tela em **http://localhost:8000** e abre o navegador.
 
 - Na primeira vez, ele instala o [uv](https://docs.astral.sh/uv/), que baixa o Python e as
   bibliotecas. Leva alguns minutos; nas próximas, abre na hora.
-- Para encerrar, feche a janela preta.
+- Para encerrar, feche a janela do terminal.
 - Se o Tailored já estiver aberto, um segundo clique só abre o navegador de novo.
 
 ### 3. Conectar ao Claude Desktop
@@ -264,7 +271,7 @@ Monólito em camadas, organizado **por funcionalidade**. A API HTTP e o servidor
 de entrada para os mesmos services, e cada uma roda no seu processo:
 
 ```
- Tailored.bat → navegador (HTML + CSS + JS)      Claude Desktop (extensão .mcpb)
+ launchers/ → navegador (HTML + CSS + JS)        Claude Desktop (extensão .mcpb)
         │  fetch / JSON                                │  stdio
         ▼                                              ▼
  ┌───────────────────────────┐           ┌───────────────────────────┐
@@ -323,7 +330,7 @@ erDiagram
 ### Estrutura de pastas
 
 ```
-Tailored.bat      abre a tela (instala o uv se precisar)
+launchers/        atalhos que abrem a tela: windows/, macos/ e linux/
 extension/        manifest.json e ícone da extensão do Claude Desktop
 docs/             ADRs e imagens do README
 tests/            pytest com SQLite e migrations aplicadas
@@ -354,7 +361,7 @@ src/tailored
 | [004](docs/adr/004-docker-first.md) | Desenvolvimento dentro do Docker | **Substituído** pelo uso local com uv (006 e 007) |
 | [005](docs/adr/005-curriculo-base-unico.md) | Um currículo base em JSON estruturado | Um formato só para API, MCP, formulário e template |
 | [006](docs/adr/006-extensao-sem-docker.md) | Extensão do Claude Desktop | SQLite, fpdf2 e RapidOCR instalam pelo pip; nada de Docker para usar |
-| [007](docs/adr/007-tela-web-fora-da-extensao.md) | Tela web pelo `Tailored.bat`, fora da extensão | A extensão não ocupa a porta 8000 toda vez que o Claude Desktop abre; a tela abre só quando a pessoa quer |
+| [007](docs/adr/007-tela-web-fora-da-extensao.md) | Tela web pelos atalhos de `launchers/`, fora da extensão | A extensão não ocupa a porta 8000 toda vez que o Claude Desktop abre; a tela abre só quando a pessoa quer |
 
 **Outras escolhas:**
 
@@ -396,7 +403,7 @@ Com o [uv](https://docs.astral.sh/uv/) instalado, na pasta do projeto:
 
 ```bash
 uv sync --extra dev        # cria o .venv com as dependências de desenvolvimento
-uv run tailored-app        # abre a tela (o mesmo que o Tailored.bat faz)
+uv run tailored-app        # abre a tela (o mesmo que os atalhos fazem)
 uv run ruff check .        # lint
 uv run ruff format --check .
 uv run mypy                # tipagem estrita
@@ -429,7 +436,7 @@ uv run python -m tailored.extension dist/tailored.mcpb   # gera o arquivo da ext
 | **Banco** | SQLite, um arquivo por instalação | PostgreSQL, com o mesmo modelo e as mesmas migrations |
 | **PDFs** | Guardados no banco | Storage de objetos (S3, MinIO) e só a chave no banco |
 | **Conector** | Extensão local do Claude Desktop | MCP por HTTP com autenticação, para usar pelo Claude na web |
-| **Instalação** | `Tailored.bat` com uv, só Windows | Instalador por sistema operacional, publicado nas *releases* |
+| **Instalação** | Atalhos com uv para Windows, macOS e Linux | Instaladores nativos, publicados nas *releases* |
 | **Modelos** | Um layout de currículo | Vários layouts, todos testados contra leitores de ATS |
 | **Front** | JS puro | Framework com build e testes de interface |
 
