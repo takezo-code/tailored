@@ -38,7 +38,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-tailored = ["static/**/*", "documents/fonts/*"]
+tailored = ["static/**/*", "documents/fonts/*", "migrations/script.py.mako"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

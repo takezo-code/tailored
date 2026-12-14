@@ -4,25 +4,21 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from tailored.database import get_engine, get_session
 from tailored.main import create_app
+from tailored.migrate import upgrade_database
 
-ROOT = Path(__file__).resolve().parent.parent
 TEST_DATABASE = Path(tempfile.mkdtemp(prefix="tailored-tests-")) / "tailored.db"
 os.environ["TAILORED_DATABASE_URL"] = f"sqlite:///{TEST_DATABASE.as_posix()}"
 
 
 @pytest.fixture(scope="session")
 def engine() -> Engine:
-    config = Config(str(ROOT / "alembic.ini"))
-    config.set_main_option("script_location", str(ROOT / "migrations"))
-    command.upgrade(config, "head")
+    upgrade_database()
     return get_engine()
 
 

@@ -17,7 +17,6 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install -e ".[dev]"
 COPY alembic.ini ./
-COPY migrations ./migrations
 COPY tests ./tests
 COPY scripts ./scripts
 
@@ -28,12 +27,10 @@ FROM base AS runtime
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install .
-COPY alembic.ini ./
-COPY migrations ./migrations
 
 RUN useradd --create-home --uid 1001 tailored && mkdir /data && chown tailored /data
 USER tailored
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn tailored.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "python -m tailored.migrate && exec uvicorn tailored.main:app --host 0.0.0.0 --port 8000"]
