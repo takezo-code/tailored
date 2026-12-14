@@ -43,8 +43,8 @@ function readiness(health, resume, jobs) {
         h('h2', {}, 'Antes de começar'),
         h('ul', { class: 'status-list' },
             statusLine(check(health), health
-                ? 'O Tailored está rodando. Com a extensão instalada, esta tela fica disponível sempre que o Claude Desktop estiver aberto.'
-                : 'O Tailored não respondeu. Abra o Claude Desktop para ele voltar a rodar.'),
+                ? 'O Tailored está rodando. Para abrir esta tela de novo, use o Tailored.exe.'
+                : 'O Tailored não respondeu. Abra o Tailored.exe de novo.'),
             statusLine(check(Boolean(resume?.content || resume?.sourceText)), resume?.content
                 ? 'Seu currículo base está salvo.'
                 : resume?.sourceText
@@ -130,7 +130,7 @@ export async function render(view) {
                 step('Confira se o Tailored apareceu',
                     h('p', {}, 'Comece uma conversa nova. Clique no botão de ferramentas e conectores, logo abaixo da caixa de mensagem: o Tailored deve aparecer na lista, com 7 ferramentas. Se não aparecer, veja "Deu algum problema?" no fim da página.')),
                 step('Peça a adaptação',
-                    h('p', {}, 'Escolha a vaga e o idioma, copie o pedido e cole no chat. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O link para baixar aparece na resposta e na tela Gerados.'),
+                    h('p', {}, 'Escolha a vaga e o idioma, copie o pedido e cole no chat. O Claude confere a nota atual, reescreve o currículo sem inventar nada e gera o PDF. O PDF é salvo na sua pasta Downloads e também aparece na tela Gerados.'),
                     promptBuilder(jobs),
                     h('p', { class: 'step-note' }, 'Tem só um print ou foto da vaga? Mande a imagem no chat com este pedido:'),
                     copyBlock(SAVE_JOB_IMAGE),

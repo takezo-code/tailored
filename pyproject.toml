@@ -25,6 +25,7 @@ dependencies = [
 
 [project.scripts]
 tailored-mcp = "tailored.mcp_server:main"
+tailored-app = "tailored.desktop:main"
 
 [project.optional-dependencies]
 dev = [
