@@ -1,8 +1,13 @@
 import io
+from pathlib import Path
 from typing import Any
 
 from fpdf import FPDF
 from PIL import Image, ImageDraw, ImageFont
+
+import tailored.documents
+
+FONT = Path(tailored.documents.__file__).parent / "fonts" / "DejaVuSans.ttf"
 
 
 def resume_payload(**overrides: Any) -> dict[str, Any]:
@@ -44,7 +49,7 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
 
 def pdf_with_text(*lines: str) -> bytes:
     pdf = FPDF()
-    pdf.add_font("DejaVu", "", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    pdf.add_font("DejaVu", "", str(FONT))
     pdf.set_font("DejaVu", "", 12)
     pdf.add_page()
     for line in lines:
@@ -53,7 +58,7 @@ def pdf_with_text(*lines: str) -> bytes:
 
 
 def image_with_text(lines: list[str]) -> bytes:
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 36)
+    font = ImageFont.truetype(str(FONT), 36)
     image = Image.new("RGB", (1400, 80 + 60 * len(lines)), "white")
     draw = ImageDraw.Draw(image)
     for index, line in enumerate(lines):
