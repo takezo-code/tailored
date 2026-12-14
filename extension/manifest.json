@@ -14,6 +14,7 @@
     "url": "https://github.com/takezo-code/tailored"
   },
   "homepage": "https://github.com/takezo-code/tailored",
+  "icon": "icon.png",
   "server": {
     "type": "uv",
     "entry_point": "src/tailored/mcp_server.py",

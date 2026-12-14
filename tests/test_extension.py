@@ -18,7 +18,9 @@ def test_downloads_the_claude_desktop_extension(client: TestClient) -> None:
     with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:
         names = bundle.namelist()
         manifest = json.loads(bundle.read("manifest.json"))
-    assert {"manifest.json", "pyproject.toml", "README.md", "src/tailored/mcp_server.py"} <= set(names)
+    assert {"manifest.json", "icon.png", "pyproject.toml", "README.md"} <= set(names)
+    assert "src/tailored/mcp_server.py" in names
+    assert manifest["icon"] == "icon.png"
     assert "src/tailored/documents/fonts/DejaVuSans.ttf" in names
     assert "src/tailored/migrations/versions/0001_create_base_resume.py" in names
     assert not [name for name in names if "__pycache__" in name or name.endswith(".pyc")]

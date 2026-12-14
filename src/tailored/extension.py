@@ -6,6 +6,7 @@ from pathlib import Path
 from tailored.config import get_settings
 
 BUNDLE_NAME = "tailored.mcpb"
+EXTENSION_FILES = ("manifest.json", "icon.png")
 ROOT_FILES = ("pyproject.toml", "README.md")
 SKIPPED_PARTS = {"__pycache__", ".mypy_cache", ".ruff_cache", ".pytest_cache"}
 
@@ -20,7 +21,7 @@ def source_root() -> Path | None:
 
 
 def bundle_files(root: Path) -> list[tuple[Path, str]]:
-    files = [(root / "extension" / "manifest.json", "manifest.json")]
+    files = [(root / "extension" / name, name) for name in EXTENSION_FILES]
     files += [(root / name, name) for name in ROOT_FILES]
     for path in sorted((root / "src" / "tailored").rglob("*")):
         relative = path.relative_to(root)
