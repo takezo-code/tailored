@@ -1,8 +1,8 @@
 import io
 from typing import Any
 
+from fpdf import FPDF
 from PIL import Image, ImageDraw, ImageFont
-from weasyprint import HTML
 
 
 def resume_payload(**overrides: Any) -> dict[str, Any]:
@@ -42,9 +42,14 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
     return payload
 
 
-def pdf_with_text(text: str) -> bytes:
-    pdf: bytes = HTML(string=f"<p>{text}</p>").write_pdf()
-    return pdf
+def pdf_with_text(*lines: str) -> bytes:
+    pdf = FPDF()
+    pdf.add_font("DejaVu", "", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    pdf.set_font("DejaVu", "", 12)
+    pdf.add_page()
+    for line in lines:
+        pdf.cell(0, 8, line, new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())
 
 
 def image_with_text(lines: list[str]) -> bytes:

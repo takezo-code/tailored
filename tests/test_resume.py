@@ -112,7 +112,7 @@ def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
 
 
 def test_imports_a_pdf_into_a_draft_without_saving_it(client: TestClient) -> None:
-    pdf = pdf_with_text("<h1>Ana Souza</h1><p>ana@example.com</p><h2>Idiomas</h2><p>Inglês - Avançado</p>")
+    pdf = pdf_with_text("Ana Souza", "ana@example.com", "Idiomas", "Inglês - Avançado")
     files = {"file": ("cv.pdf", pdf, "application/pdf")}
 
     response = client.post("/api/resume/import", files=files)
