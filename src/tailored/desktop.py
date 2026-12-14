@@ -1,10 +1,7 @@
-import os
-import sys
 import threading
 import time
 import urllib.request
 import webbrowser
-from pathlib import Path
 from urllib.parse import urlparse
 
 import uvicorn
@@ -12,11 +9,6 @@ import uvicorn
 from tailored.config import get_settings
 
 STARTUP_TIMEOUT_SECONDS = 30
-
-
-def bundled_source_dir() -> Path | None:
-    bundle = getattr(sys, "_MEIPASS", None)
-    return Path(bundle) / "tailored-source" if bundle else None
 
 
 def is_running(url: str) -> bool:
@@ -43,11 +35,6 @@ def build_server(port: int) -> uvicorn.Server:
 
 
 def main() -> None:
-    source = bundled_source_dir()
-    if source and "TAILORED_SOURCE_DIR" not in os.environ:
-        os.environ["TAILORED_SOURCE_DIR"] = str(source)
-        get_settings.cache_clear()
-
     url = get_settings().public_url
     if is_running(url):
         print(f"O Tailored já está aberto em {url}")

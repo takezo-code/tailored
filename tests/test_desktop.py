@@ -40,10 +40,3 @@ def test_opens_the_browser_once_the_server_has_started(monkeypatch: pytest.Monke
     desktop.open_when_ready("http://localhost:8000", SimpleNamespace(started=True))  # type: ignore[arg-type]
 
     assert opened == ["http://localhost:8000"]
-
-
-def test_uses_the_source_bundled_in_the_executable(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(desktop.sys, "_MEIPASS", "/bundle", raising=False)
-
-    assert desktop.bundled_source_dir() is not None
-    assert desktop.bundled_source_dir().as_posix() == "/bundle/tailored-source"  # type: ignore[union-attr]

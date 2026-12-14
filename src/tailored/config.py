@@ -12,7 +12,6 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(DATA_DIR / 'tailored.db').as_posix()}"
     public_url: str = "http://localhost:8000"
     output_dir: Path = Path.home() / "Downloads"
-    source_dir: Path | None = None
 
 
 @lru_cache

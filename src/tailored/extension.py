@@ -3,8 +3,6 @@ import sys
 import zipfile
 from pathlib import Path
 
-from tailored.config import get_settings
-
 BUNDLE_NAME = "tailored.mcpb"
 EXTENSION_FILES = ("manifest.json", "icon.png")
 ROOT_FILES = ("pyproject.toml", "README.md")
@@ -12,12 +10,8 @@ SKIPPED_PARTS = {"__pycache__", ".mypy_cache", ".ruff_cache", ".pytest_cache"}
 
 
 def source_root() -> Path | None:
-    candidates = [get_settings().source_dir] if get_settings().source_dir else []
-    candidates.append(Path(__file__).resolve().parents[2])
-    for candidate in candidates:
-        if candidate and (Path(candidate) / "extension" / "manifest.json").is_file():
-            return Path(candidate)
-    return None
+    root = Path(__file__).resolve().parents[2]
+    return root if (root / "extension" / "manifest.json").is_file() else None
 
 
 def bundle_files(root: Path) -> list[tuple[Path, str]]:
