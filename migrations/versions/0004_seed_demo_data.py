@@ -21,7 +21,10 @@ DEMO_RESUME = {
         "email": "marina.costa@example.com",
         "phone": "(11) 90000-0000",
         "location": "São Paulo, SP",
-        "links": ["github.com/marina-costa-demo"],
+        "links": [
+            {"kind": "github", "url": "github.com/marina-costa-demo"},
+            {"kind": "linkedin", "url": "linkedin.com/in/marina-costa-demo"},
+        ],
     },
     "summary": (
         "Desenvolvedora backend com 4 anos de experiência criando APIs REST e integrações. "

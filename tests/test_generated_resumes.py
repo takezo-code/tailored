@@ -45,6 +45,7 @@ def test_generates_a_portuguese_pdf_from_the_base_resume(client: TestClient, job
     assert "Ana Souza" in text
     assert "Experiência" in text
     assert "Atual" in text
+    assert "github.com/ana-souza" in text
 
 
 def test_generates_an_english_pdf_with_tailored_content(client: TestClient, job_id: int) -> None:

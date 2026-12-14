@@ -23,7 +23,7 @@
 {% if resume.headline %}
 <p class="headline">{{ resume.headline }}</p>
 {% endif %}
-{% set contact = [resume.contact.email, resume.contact.phone, resume.contact.location] | select | list + resume.contact.links %}
+{% set contact = [resume.contact.email, resume.contact.phone, resume.contact.location] | select | list + resume.contact.links | map(attribute="url") | list %}
 {% if contact %}
 <p class="contact">{{ contact | join(" | ") }}</p>
 {% endif %}

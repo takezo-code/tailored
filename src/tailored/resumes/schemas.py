@@ -1,15 +1,30 @@
 from datetime import datetime
+from enum import StrEnum
 
 from pydantic import Field
 
 from tailored.schemas import ApiModel
 
 
+class LinkKind(StrEnum):
+    GITHUB = "github"
+    GITLAB = "gitlab"
+    LINKEDIN = "linkedin"
+    PORTFOLIO = "portfolio"
+    WEBSITE = "website"
+    OTHER = "other"
+
+
+class Link(ApiModel):
+    kind: LinkKind
+    url: str = Field(min_length=1, max_length=200)
+
+
 class Contact(ApiModel):
     email: str | None = Field(default=None, max_length=120)
     phone: str | None = Field(default=None, max_length=40)
     location: str | None = Field(default=None, max_length=120)
-    links: list[str] = Field(default_factory=list)
+    links: list[Link] = Field(default_factory=list)
 
 
 class Experience(ApiModel):

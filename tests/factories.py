@@ -9,7 +9,11 @@ def resume_payload(**overrides: Any) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "name": "Ana Souza",
         "headline": "Desenvolvedora backend",
-        "contact": {"email": "ana@example.com", "location": "Porto Alegre, RS", "links": []},
+        "contact": {
+            "email": "ana@example.com",
+            "location": "Porto Alegre, RS",
+            "links": [{"kind": "github", "url": "github.com/ana-souza"}],
+        },
         "summary": "Desenvolvedora backend com foco em APIs.",
         "experiences": [
             {

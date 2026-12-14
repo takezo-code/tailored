@@ -37,6 +37,18 @@ def test_rejects_resume_without_name(client: TestClient) -> None:
     assert response.json()["errors"] == {"name": "Não pode ficar vazio"}
 
 
+def test_rejects_a_link_with_an_unknown_kind_or_without_url(client: TestClient) -> None:
+    contact = {"links": [{"kind": "myspace", "url": "myspace.com/ana"}, {"kind": "linkedin", "url": ""}]}
+
+    response = client.put("/api/resume", json=resume_payload(contact=contact))
+
+    assert response.status_code == 400
+    assert response.json()["errors"] == {
+        "contact.links.0.kind": "Valor inválido",
+        "contact.links.1.url": "Não pode ficar vazio",
+    }
+
+
 def test_extracts_text_from_an_uploaded_pdf(client: TestClient) -> None:
     files = {"file": ("cv.pdf", pdf_with_text("Ana Souza, desenvolvedora Python"), "application/pdf")}
 

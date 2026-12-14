@@ -1,97 +1,174 @@
 import { api } from '../api.js';
 import { field, formatDateTime, h, pageHead, runAction, showFieldErrors, toast } from '../ui.js';
 
+const LINK_KINDS = [
+    { kind: 'github', label: 'GitHub', placeholder: 'github.com/seu-usuario' },
+    { kind: 'linkedin', label: 'LinkedIn', placeholder: 'linkedin.com/in/seu-usuario' },
+    { kind: 'portfolio', label: 'Portfólio', placeholder: 'seu-portfolio.dev' },
+    { kind: 'gitlab', label: 'GitLab', placeholder: 'gitlab.com/seu-usuario' },
+    { kind: 'website', label: 'Site ou blog', placeholder: 'seublog.dev' },
+    { kind: 'other', label: 'Outro link', placeholder: 'https://' },
+];
+
+const SECTIONS = {
+    experiences: {
+        legend: 'Experiência',
+        add: 'Adicionar experiência',
+        remove: 'Remover experiência',
+        rows: [
+            [{ key: 'title', label: 'Cargo' }, { key: 'company', label: 'Empresa' }],
+            [
+                { key: 'start', label: 'Início', placeholder: '03/2022' },
+                { key: 'end', label: 'Fim', placeholder: 'Vazio se for o atual', optional: true },
+                { key: 'location', label: 'Local', optional: true },
+            ],
+            [{
+                key: 'highlights', label: 'Conquistas', type: 'lines', rows: 4,
+                hint: 'Uma por linha. Comece com um verbo e traga números quando puder.',
+            }],
+        ],
+    },
+    education: {
+        legend: 'Formação',
+        add: 'Adicionar formação',
+        remove: 'Remover formação',
+        rows: [
+            [{ key: 'degree', label: 'Curso' }, { key: 'institution', label: 'Instituição' }],
+            [{ key: 'start', label: 'Início', optional: true }, { key: 'end', label: 'Fim', optional: true }],
+        ],
+    },
+};
+
 const lines = text => text.split('\n').map(line => line.trim()).filter(Boolean);
-const orNull = text => text.trim() || null;
+const commaList = text => text.split(',').map(item => item.trim()).filter(Boolean);
 
-function input(name, value, attributes = {}) {
-    return h('input', { name, value: value ?? '', autocomplete: 'off', ...attributes });
+function renderControl(spec, name, value) {
+    if (spec.type === 'lines') {
+        return h('textarea', { name, rows: spec.rows || 3, placeholder: spec.placeholder }, (value || []).join('\n'));
+    }
+    if (spec.type === 'textarea') {
+        return h('textarea', { name, rows: spec.rows || 3, placeholder: spec.placeholder }, value ?? '');
+    }
+    if (spec.type === 'select') {
+        return h('select', { name }, spec.options.map(([optionValue, label]) =>
+            h('option', { value: optionValue, selected: optionValue === value }, label)));
+    }
+    const text = spec.type === 'list' ? (value || []).join(', ') : value ?? '';
+    return h('input', { name, value: text, placeholder: spec.placeholder, autocomplete: 'off' });
 }
 
-function textarea(name, value, rows = 3) {
-    return h('textarea', { name, rows }, value ?? '');
+function readControl(spec, raw) {
+    if (spec.type === 'lines') {
+        return lines(raw);
+    }
+    if (spec.type === 'list') {
+        return commaList(raw);
+    }
+    const text = raw.trim();
+    return spec.optional ? text || null : text;
 }
 
-function experienceBlock(experience = {}, index, onRemove) {
-    const prefix = `experiences.${index}`;
-    return h('fieldset', { class: 'entry', 'data-entry': 'experience' },
-        h('legend', {}, `Experiência ${index + 1}`),
-        h('div', { class: 'grid two' },
-            field('Cargo', input(`${prefix}.title`, experience.title)),
-            field('Empresa', input(`${prefix}.company`, experience.company))),
-        h('div', { class: 'grid three' },
-            field('Início', input(`${prefix}.start`, experience.start, { placeholder: '03/2022' })),
-            field('Fim', input(`${prefix}.end`, experience.end, { placeholder: 'Vazio se for o atual' })),
-            field('Local', input(`${prefix}.location`, experience.location))),
-        field('Conquistas', textarea(`${prefix}.highlights`, (experience.highlights || []).join('\n'), 4),
-            'Uma por linha. Comece com um verbo e traga números quando puder.'),
-        h('button', { type: 'button', class: 'link danger', onclick: onRemove }, 'Remover experiência'));
+function grid(cells) {
+    if (cells.length === 1) {
+        return cells[0];
+    }
+    return h('div', { class: `grid ${cells.length === 2 ? 'two' : 'three'}` }, cells);
 }
 
-function educationBlock(education = {}, index, onRemove) {
-    const prefix = `education.${index}`;
-    return h('fieldset', { class: 'entry', 'data-entry': 'education' },
-        h('legend', {}, `Formação ${index + 1}`),
-        h('div', { class: 'grid two' },
-            field('Curso', input(`${prefix}.degree`, education.degree)),
-            field('Instituição', input(`${prefix}.institution`, education.institution))),
-        h('div', { class: 'grid two' },
-            field('Início', input(`${prefix}.start`, education.start)),
-            field('Fim', input(`${prefix}.end`, education.end))),
-        h('button', { type: 'button', class: 'link danger', onclick: onRemove }, 'Remover formação'));
-}
-
-function repeatable(items, build, addLabel) {
+function repeatable(sectionKey, items) {
+    const section = SECTIONS[sectionKey];
+    const fields = section.rows.flat();
     const list = h('div', { class: 'entries' });
-    const state = [...items];
-    const draw = () => list.replaceChildren(...state.map((item, index) =>
-        build(item, index, () => { state.splice(index, 1); draw(); })));
+    const state = items.map(item => ({ ...item }));
+
     const sync = () => {
         list.querySelectorAll('fieldset').forEach((fieldset, index) => {
-            const values = {};
-            fieldset.querySelectorAll('[name]').forEach(control => {
-                values[control.name.split('.').pop()] = control.value;
-            });
-            values.highlights = values.highlights !== undefined ? lines(values.highlights) : undefined;
-            state[index] = values;
+            for (const spec of fields) {
+                const control = fieldset.querySelector(`[name="${sectionKey}.${index}.${spec.key}"]`);
+                state[index][spec.key] = readControl(spec, control.value);
+            }
         });
     };
+
+    const draw = () => list.replaceChildren(...state.map((item, index) => h('fieldset', { class: 'entry' },
+        h('legend', {}, `${section.legend} ${index + 1}`),
+        section.rows.map(row => grid(row.map(spec =>
+            field(spec.label, renderControl(spec, `${sectionKey}.${index}.${spec.key}`, item[spec.key]), spec.hint)))),
+        h('button', {
+            type: 'button', class: 'link danger',
+            onclick: () => { sync(); state.splice(index, 1); draw(); },
+        }, section.remove))));
+
     draw();
     return {
         node: h('div', {}, list, h('button', {
-            type: 'button', class: 'button small', onclick: () => { sync(); state.push({}); draw(); },
-        }, addLabel)),
-        read: () => { sync(); return state; },
+            type: 'button', class: 'button small',
+            onclick: () => { sync(); state.push({}); draw(); list.lastElementChild?.querySelector('input, textarea')?.focus(); },
+        }, section.add)),
+        read: () => {
+            sync();
+            return state.map(item => Object.fromEntries(fields.map(spec =>
+                [spec.key, item[spec.key] ?? readControl(spec, '')])));
+        },
     };
 }
 
-function readContent(form, experiences, education) {
+function linkEditor(links) {
+    const state = links.map(link => ({ ...link }));
+    const list = h('div', { class: 'link-list' });
+    const kindOf = kind => LINK_KINDS.find(item => item.kind === kind) || LINK_KINDS.at(-1);
+
+    const sync = () => {
+        list.querySelectorAll('input').forEach((input, index) => { state[index].url = input.value.trim(); });
+    };
+
+    const draw = () => list.replaceChildren(...state.map((link, index) => h('div', { class: 'link-row' },
+        h('span', { class: 'link-kind' }, kindOf(link.kind).label),
+        h('div', { class: 'link-input' },
+            h('input', {
+                name: `contact.links.${index}.url`, value: link.url, autocomplete: 'off',
+                placeholder: kindOf(link.kind).placeholder, 'aria-label': `Endereço do ${kindOf(link.kind).label}`,
+            }),
+            h('small', { class: 'field-error', 'data-error-for': `contact.links.${index}.url` })),
+        h('button', {
+            type: 'button', class: 'link danger', 'aria-label': `Remover ${kindOf(link.kind).label}`,
+            onclick: () => { sync(); state.splice(index, 1); draw(); },
+        }, 'Remover'))));
+
+    const add = kind => {
+        sync();
+        state.push({ kind, url: '' });
+        draw();
+        list.lastElementChild.querySelector('input').focus();
+    };
+
+    draw();
+    return {
+        node: h('div', { class: 'field' },
+            h('span', { class: 'field-label' }, 'Links'),
+            list,
+            h('div', { class: 'chip-row' }, LINK_KINDS.map(item =>
+                h('button', { type: 'button', class: 'chip add', onclick: () => add(item.kind) }, `+ ${item.label}`)))),
+        read: () => { sync(); return state.map(({ kind, url }) => ({ kind, url })); },
+    };
+}
+
+function readContent(form, editors) {
     const value = name => form.elements[name].value;
+    const orNull = name => value(name).trim() || null;
     return {
         name: value('name').trim(),
         headline: value('headline').trim(),
         contact: {
-            email: orNull(value('contact.email')),
-            phone: orNull(value('contact.phone')),
-            location: orNull(value('contact.location')),
-            links: lines(value('contact.links')),
+            email: orNull('contact.email'),
+            phone: orNull('contact.phone'),
+            location: orNull('contact.location'),
+            links: editors.links.read(),
         },
         summary: value('summary').trim(),
-        experiences: experiences.read().map(item => ({
-            title: (item.title || '').trim(),
-            company: (item.company || '').trim(),
-            location: orNull(item.location || ''),
-            start: (item.start || '').trim(),
-            end: orNull(item.end || ''),
-            highlights: item.highlights || [],
-        })),
-        education: education.read().map(item => ({
-            degree: (item.degree || '').trim(),
-            institution: (item.institution || '').trim(),
-            start: orNull(item.start || ''),
-            end: orNull(item.end || ''),
-        })),
-        skills: value('skills').split(',').map(skill => skill.trim()).filter(Boolean),
+        experiences: editors.experiences.read(),
+        education: editors.education.read(),
+        skills: commaList(value('skills')),
         languages: lines(value('languages')).map(line => {
             const [name, ...level] = line.split(/\s+-\s+/);
             return { name: name.trim(), level: (level.join(' - ') || 'Não informado').trim() };
@@ -126,8 +203,13 @@ function sourcePanel(resume, refresh) {
 export async function render(view, { refresh }) {
     const resume = await api.get('/api/resume');
     const content = resume.content || { contact: {} };
-    const experiences = repeatable(content.experiences || [], experienceBlock, 'Adicionar experiência');
-    const education = repeatable(content.education || [], educationBlock, 'Adicionar formação');
+    const editors = {
+        links: linkEditor(content.contact?.links || []),
+        experiences: repeatable('experiences', content.experiences || []),
+        education: repeatable('education', content.education || []),
+    };
+    const input = (name, value, attributes = {}) => h('input', { name, value: value ?? '', autocomplete: 'off', ...attributes });
+    const textarea = (name, value, rows) => h('textarea', { name, rows }, value ?? '');
 
     const form = h('form', { class: 'resume-form', novalidate: true },
         h('section', { class: 'card' },
@@ -139,12 +221,12 @@ export async function render(view, { refresh }) {
                 field('E-mail', input('contact.email', content.contact?.email, { type: 'email' })),
                 field('Telefone', input('contact.phone', content.contact?.phone)),
                 field('Cidade', input('contact.location', content.contact?.location))),
-            field('Links', textarea('contact.links', (content.contact?.links || []).join('\n'), 2), 'Um por linha: GitHub, LinkedIn, portfólio.')),
+            editors.links.node),
         h('section', { class: 'card' },
             h('h2', {}, 'Resumo'),
             field('Resumo profissional', textarea('summary', content.summary, 4))),
-        h('section', { class: 'card' }, h('h2', {}, 'Experiências'), experiences.node),
-        h('section', { class: 'card' }, h('h2', {}, 'Formação'), education.node),
+        h('section', { class: 'card' }, h('h2', {}, 'Experiências'), editors.experiences.node),
+        h('section', { class: 'card' }, h('h2', {}, 'Formação'), editors.education.node),
         h('section', { class: 'card' },
             h('h2', {}, 'Habilidades e idiomas'),
             field('Habilidades', input('skills', (content.skills || []).join(', ')), 'Separadas por vírgula.'),
@@ -159,7 +241,7 @@ export async function render(view, { refresh }) {
     form.addEventListener('submit', async event => {
         event.preventDefault();
         try {
-            await api.put('/api/resume', readContent(form, experiences, education));
+            await api.put('/api/resume', readContent(form, editors));
             showFieldErrors(form, null);
             toast('Currículo salvo');
             refresh();
