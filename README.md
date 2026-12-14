@@ -133,7 +133,9 @@ Abra o atalho do seu sistema, dentro da pasta **`launchers/`**:
 | macOS | `launchers/macos/Tailored.command` | Dois cliques (na primeira vez, clique com o botão direito → Abrir) |
 | Linux | `launchers/linux/tailored.sh` | No terminal: `./launchers/linux/tailored.sh` |
 
-O atalho sobe a tela em **http://localhost:8000** e abre o navegador.
+O atalho sobe a tela em **http://localhost:8000** e abre o navegador na página **Comece aqui**, que
+mostra os quatro passos (currículo, extensão, vaga e pedido ao Claude), marca o que já está feito e
+leva direto para o que falta.
 
 - Na primeira vez, ele instala o [uv](https://docs.astral.sh/uv/), que baixa o Python e as
   bibliotecas. Leva alguns minutos; nas próximas, abre na hora.
