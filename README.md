@@ -20,7 +20,7 @@
 [Telas](#️-telas) ·
 [Como usar](#-como-usar) ·
 [API](#-explorando-a-api) ·
-[Desenvolvimento](#️-desenvolvimento)
+[Desenvolvimento](#-desenvolvimento)
 
 <img src="docs/images/jobs.png" alt="Tela de vagas do Tailored: lista de vagas com a nota de cada uma, a fita métrica com a nota de 53, os termos que o currículo já tem e os que faltam, e o bloco para pedir a adaptação ao Claude" width="860">
 
@@ -164,7 +164,7 @@ são ignorados. É sempre a mesma para o mesmo texto, então quem reescreve não
 
 ---
 
-## 🛠️ Desenvolvimento
+## 💻 Desenvolvimento
 
 Com o [uv](https://docs.astral.sh/uv/) instalado, na pasta do projeto:
 
