@@ -251,18 +251,6 @@ main:focus {
     outline: none;
 }
 
-.footer {
-    max-width: 1240px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 1.75rem 1.5rem;
-    font-size: 0.8rem;
-}
-
-.footer a {
-    color: var(--muted);
-}
-
 .muted {
     color: var(--muted);
 }
