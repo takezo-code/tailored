@@ -437,7 +437,16 @@ function show(view, { resume, catalog, refresh, imported }) {
                     show(view, { resume: { ...resume, sourceText: result.sourceText }, catalog, refresh, imported: result });
                     view.querySelector('.import-banner')?.scrollIntoView({ block: 'start' });
                 }),
-                h('p', { class: 'preview-label' }, 'Prévia, atualiza enquanto você digita'),
+                h('div', { class: 'preview-head' },
+                    h('p', { class: 'preview-label' }, 'Prévia, atualiza enquanto você digita'),
+                    resume.content && !imported
+                        ? h('span', { class: 'preview-download' }, 'Baixar PDF:',
+                            h('a', { class: 'link', href: '/api/resume/pdf?language=pt', download: '' }, 'português'),
+                            h('a', { class: 'link', href: '/api/resume/pdf?language=en', download: '' }, 'inglês'))
+                        : null),
+                resume.content && !imported
+                    ? h('p', { class: 'preview-note' }, 'O PDF baixado é o currículo salvo. Se você mudou algo, salve antes de baixar.')
+                    : null,
                 preview)));
     updatePreview();
 }

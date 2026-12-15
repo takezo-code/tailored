@@ -135,3 +135,18 @@ def test_rejects_a_file_that_is_not_a_pdf(client: TestClient) -> None:
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Envie o currículo em PDF"
+
+
+def test_downloads_the_base_resume_as_pdf(client: TestClient) -> None:
+    client.put("/api/resume", json=resume_payload())
+
+    response = client.get("/api/resume/pdf", params={"language": "en"})
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"] == 'attachment; filename="ana-souza-en.pdf"'
+    assert response.content.startswith(b"%PDF")
+
+
+def test_base_resume_pdf_needs_a_saved_resume(client: TestClient) -> None:
+    assert client.get("/api/resume/pdf").status_code == 409

@@ -1571,8 +1571,30 @@ dialog.sheet > h2 {
     max-height: calc(100vh - 2rem);
 }
 
-.resume-side .preview-label {
+.preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
     margin-top: 1rem;
+}
+
+.preview-head .preview-label {
+    margin: 0 0 0.6rem;
+}
+
+.preview-download {
+    display: inline-flex;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.preview-note {
+    margin: -0.3rem 0 0.6rem;
+    font-size: 0.78rem;
+    color: var(--muted);
 }
 
 .live-preview {
