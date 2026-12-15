@@ -29,7 +29,7 @@ function openTextDialog() {
 function openImageDialog() {
     return formDialog({
         title: 'Nova vaga pelo print',
-        intro: 'Envie um print da vaga. O texto é lido com OCR, em português e inglês.',
+        intro: 'Envie um print da vaga. O texto é lido com OCR, em português e inglês. Use um print nítido, com o texto inteiro e sem cortes: imagem tremida, pequena ou de baixa qualidade sai com palavras erradas. Se puder, prefira colar o texto da vaga.',
         submitLabel: 'Ler e salvar vaga',
         body: [titleFields(), field('Print da vaga', h('input', { name: 'file', type: 'file', accept: 'image/png,image/jpeg,image/webp' }))],
         onSubmit: form => {
@@ -129,7 +129,7 @@ async function detail(job, jobs, match, select, refresh) {
         h('header', { class: 'job-detail-head' },
             h('div', {},
                 h('h2', {}, job.title),
-                h('p', { class: 'muted' }, [job.company, `vaga ${job.id}`, job.source === 'IMAGE' ? 'lida de um print' : 'colada como texto', formatDateTime(job.createdAt)].filter(Boolean).join(', '))),
+                h('p', { class: 'muted' }, [job.company, `vaga ${job.id}`, job.source === 'IMAGE' ? 'lida de um print (confira o texto em Ver anúncio completo)' : 'colada como texto', formatDateTime(job.createdAt)].filter(Boolean).join(', '))),
             h('div', { class: 'row-actions' },
                 h('button', {
                     type: 'button', class: 'button small',

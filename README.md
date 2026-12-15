@@ -68,7 +68,14 @@ uma vaga.
    e depois e o que ainda falta.
 
 Também dá para fazer tudo pelo chat: mandar o print de uma vaga, pedir para montar o currículo a
-partir do seu PDF antigo ou perguntar a nota de uma vaga. As ferramentas que o Claude recebe:
+partir do seu PDF antigo ou perguntar a nota de uma vaga.
+
+> [!TIP]
+> Sempre que der, cole o **texto** da vaga. Se for mandar um print, use uma imagem nítida, com o texto
+> inteiro e sem cortes: print pequeno, tremido ou de baixa qualidade sai com palavras erradas e
+> atrapalha a nota.
+
+As ferramentas que o Claude recebe:
 
 | Ferramenta | O que faz |
 |---|---|
