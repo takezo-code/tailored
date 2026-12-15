@@ -4,16 +4,15 @@ import * as connect from './pages/connect.js';
 import * as generated from './pages/generated.js';
 import * as jobs from './pages/jobs.js';
 import * as resume from './pages/resume.js';
-import * as start from './pages/start.js';
 
-const pages = { start, resume, jobs, generated, connect };
+const pages = { connect, resume, jobs, generated };
 const view = document.getElementById('view');
 const seam = document.getElementById('seam');
 const claudeState = document.getElementById('claude-state');
 
 function currentPage() {
     const name = location.hash.replace(/^#/, '');
-    return pages[name] ? name : 'start';
+    return pages[name] ? name : 'connect';
 }
 
 function renderSeam(progress) {

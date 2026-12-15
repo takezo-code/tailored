@@ -81,11 +81,8 @@ partir do seu PDF antigo ou perguntar a nota de uma vaga. As ferramentas que o C
 
 ## 🖼️ Telas
 
-| Comece aqui | Currículos gerados |
-|---|---|
-| <img src="docs/images/start.png" alt="Página Comece aqui com os quatro passos concluídos e a prévia do currículo como sai no PDF" width="420"> | <img src="docs/images/generated.png" alt="Currículos gerados com a fita métrica mostrando a nota subindo de 65 para 84 e os termos que ainda faltam" width="420"> |
 
-| Currículo base | Conectar ao Claude |
+| Conectar ao Claude | Currículo base |
 |---|---|
 | <img src="docs/images/resume.png" alt="Formulário do currículo base com o painel para importar um PDF e a prévia do currículo ao lado, atualizando enquanto a pessoa digita" width="420"> | <img src="docs/images/connect.png" alt="Passo a passo para instalar a extensão do Tailored no Claude Desktop" width="420"> |
 
@@ -114,7 +111,7 @@ git clone https://github.com/takezo-code/tailored.git
 | macOS | `launchers/macos/Tailored.command` | Dois cliques (na primeira vez: botão direito → Abrir) |
 | Linux | `launchers/linux/tailored.sh` | `./launchers/linux/tailored.sh` |
 
-A tela abre em **http://localhost:8000**, na página **Comece aqui**, que guia os próximos passos. Na
+A tela abre em **http://localhost:8000**, na página **Conectar ao Claude**, que mostra o que já está pronto e o passo a passo da extensão. Na
 primeira vez, o atalho instala o [uv](https://docs.astral.sh/uv/) e baixa o Python (alguns
 minutos). Para encerrar, feche a janela do terminal.
 
