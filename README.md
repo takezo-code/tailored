@@ -87,7 +87,7 @@ partir do seu PDF antigo ou perguntar a nota de uma vaga. As ferramentas que o C
 
 | Currículo base | Conectar ao Claude |
 |---|---|
-| <img src="docs/images/resume.png" alt="Formulário do currículo base com dados pessoais, links e o painel para importar um PDF" width="420"> | <img src="docs/images/connect.png" alt="Passo a passo para instalar a extensão do Tailored no Claude Desktop" width="420"> |
+| <img src="docs/images/resume.png" alt="Formulário do currículo base com o painel para importar um PDF e a prévia do currículo ao lado, atualizando enquanto a pessoa digita" width="420"> | <img src="docs/images/connect.png" alt="Passo a passo para instalar a extensão do Tailored no Claude Desktop" width="420"> |
 
 | PDF gerado (em inglês) |
 |---|
