@@ -437,7 +437,7 @@ input[type="radio"] {
 
 .resume-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 400px;
     gap: 1.25rem;
     align-items: start;
 }
@@ -449,8 +449,6 @@ input[type="radio"] {
 }
 
 .panel {
-    position: sticky;
-    top: 1.5rem;
     background: var(--tape-wash);
     border-color: #EED9A8;
 }
@@ -1600,5 +1598,45 @@ dialog.sheet > h2 {
     .gen-actions {
         flex-direction: row;
         align-items: center;
+    }
+}
+
+.resume-side {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: calc(100vh - 2rem);
+}
+
+.resume-side .preview-label {
+    margin-top: 1rem;
+}
+
+.live-preview {
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: 2px;
+}
+
+.live-preview .doc-sheet {
+    aspect-ratio: auto;
+    min-height: 100%;
+    padding: 1.8rem 1.9rem;
+}
+
+.live-preview .doc-sheet-empty {
+    min-height: 260px;
+}
+
+.doc-item + .doc-item {
+    margin-top: 0.4rem;
+}
+
+@media (max-width: 900px) {
+    .resume-side {
+        position: static;
+        max-height: none;
     }
 }

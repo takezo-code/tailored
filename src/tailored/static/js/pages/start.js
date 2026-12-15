@@ -1,4 +1,5 @@
 import { markExtensionInstalled } from '../progress.js';
+import { resumePreview } from '../preview.js';
 import { formatDateTime, h } from '../ui.js';
 
 const link = (href, label, primary) => h('a', { class: primary ? 'button primary' : 'button', href }, label);
@@ -52,30 +53,6 @@ function stage(step, index, progress, refresh) {
                 step.done ? [' ', h('a', { class: 'link', href: config.doneLink[0] }, config.doneLink[1])] : null));
 }
 
-function section(title, items) {
-    return items.length ? [h('h4', {}, title), ...items] : [];
-}
-
-const period = item => [item.start, item.end || 'atual'].filter(Boolean).join(' a ');
-
-function preview(content) {
-    if (!content) {
-        return h('div', { class: 'doc-sheet doc-sheet-empty' },
-            h('p', {}, 'O seu currículo aparece aqui, do jeito que sai no PDF, assim que você salvar.'));
-    }
-    const skills = Object.values(content.skills || {}).flat();
-    return h('div', { class: 'doc-sheet' },
-        h('h3', {}, content.name),
-        content.headline ? h('p', { class: 'doc-role' }, content.headline) : null,
-        h('p', { class: 'doc-contact' }, [content.contact?.email, content.contact?.phone, content.contact?.location].filter(Boolean).join('   ')),
-        section('Resumo', content.summary ? [h('p', {}, content.summary)] : []),
-        section('Experiência', content.experiences.slice(0, 3).map(item => h('div', {},
-            h('div', { class: 'doc-job' }, `${item.title}, ${item.company}`, h('small', {}, period(item))),
-            item.highlights.length ? h('ul', {}, item.highlights.slice(0, 2).map(text => h('li', {}, text))) : null))),
-        section('Formação', content.education.slice(0, 2).map(item => h('p', {}, `${item.degree}, ${item.institution}`))),
-        section('Habilidades', skills.length ? [h('p', {}, skills.slice(0, 14).join(', '))] : []));
-}
-
 export async function render(view, { refresh, progress }) {
     const all = progress.current === -1;
     view.replaceChildren(h('div', { class: 'start' },
@@ -87,5 +64,5 @@ export async function render(view, { refresh, progress }) {
             h('ol', { class: 'journey' }, progress.steps.map((step, index) => stage(step, index, progress, refresh)))),
         h('aside', { class: 'preview', 'aria-label': 'Prévia do currículo base' },
             h('p', { class: 'preview-label' }, 'Seu currículo base, como sai no PDF'),
-            preview(progress.resume?.content))));
+            resumePreview(progress.resume?.content, 'O seu currículo aparece aqui, do jeito que sai no PDF, assim que você salvar.'))));
 }

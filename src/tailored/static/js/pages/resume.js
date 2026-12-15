@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { resumePreview } from '../preview.js';
 import { confirmDialog, errorMessage, field, formatDateTime, h, pageHead, showFieldErrors, toast } from '../ui.js';
 
 const LINK_KINDS = [
@@ -406,10 +407,37 @@ function show(view, { resume, catalog, refresh, imported }) {
         }
     });
 
+    const preview = h('div', { class: 'live-preview' });
+    let pending = false;
+    const updatePreview = () => {
+        if (pending) {
+            return;
+        }
+        pending = true;
+        requestAnimationFrame(() => {
+            pending = false;
+            let current;
+            try {
+                current = readContent(form, editors);
+            } catch {
+                return;
+            }
+            preview.replaceChildren(resumePreview(current, 'Comece a preencher e o seu currículo aparece aqui, do jeito que sai no PDF.'));
+        });
+    };
+    for (const type of ['input', 'change', 'click']) {
+        form.addEventListener(type, updatePreview);
+    }
+
     view.replaceChildren(
         pageHead('Currículo base', 'É daqui que o Tailored parte para adaptar o currículo a cada vaga. Preencha com tudo o que é verdade sobre você.'),
-        h('div', { class: 'resume-layout' }, form, sourcePanel(resume, Boolean(resume.content || imported), result => {
-            show(view, { resume: { ...resume, sourceText: result.sourceText }, catalog, refresh, imported: result });
-            view.querySelector('.import-banner')?.scrollIntoView({ block: 'start' });
-        })));
+        h('div', { class: 'resume-layout' }, form,
+            h('aside', { class: 'resume-side' },
+                sourcePanel(resume, Boolean(resume.content || imported), result => {
+                    show(view, { resume: { ...resume, sourceText: result.sourceText }, catalog, refresh, imported: result });
+                    view.querySelector('.import-banner')?.scrollIntoView({ block: 'start' });
+                }),
+                h('p', { class: 'preview-label' }, 'Prévia, atualiza enquanto você digita'),
+                preview)));
+    updatePreview();
 }
