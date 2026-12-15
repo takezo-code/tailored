@@ -70,3 +70,12 @@ def test_keeps_the_limit_of_terms() -> None:
     text = " ".join(f"Tool{index}" for index in range(50))
 
     assert len(extract_terms(text, limit=10)) == 10
+
+
+def test_ignores_emails_hours_and_generic_ad_words() -> None:
+    text = "Envie para vagas@gmail.com. Horário: das 9h às 16h30. Idade: 18+. Noções de SQL e afins."
+
+    labels = {term.label for term in extract_terms(text)}
+
+    assert "SQL" in labels
+    assert not labels & {"gmail.com", "9h", "16h30", "Idade", "Horário", "Noções", "afins"}

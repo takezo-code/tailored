@@ -14,6 +14,9 @@ PORTUGUESE_WORDS = """
     criar manter novos novas nova novo grande grandes melhor melhores alem tipo forma formas parte
     sempre ambiente cultura dia dias local modelo regime contratacao salario hibrido remoto presencial
     inclusao diversidade todas todos qualquer seguintes seguinte etc ex sobre nos nossa nossos nossas
+    idade afins nocao nocoes basico basica basicos basicas ferramenta ferramentas horario horarios
+    carga horaria seg sex sab dom bolsa minimo minima inscreva inscricao inscricoes envie enviar
+    informacao informacoes contato hoje venha fazer
 """
 
 ENGLISH_WORDS = """

@@ -8,6 +8,7 @@ from tailored.matching.stopwords import STOPWORDS
 TOKEN = re.compile(r"[^\W_][\w+#.]*[\w+#]|[^\W_]")
 SENTENCE_BREAK = set(".!?:;\n•*-(\u2013")
 SINGLE_LETTER_TERMS = {"c", "r"}
+TIME_OF_DAY = re.compile(r"\d+(h|hs|h\d+|min)")
 TECHNICAL_WEIGHT = 2
 DEFAULT_LIMIT = 30
 
@@ -36,14 +37,14 @@ def tokens(text: str) -> list[tuple[str, str, bool]]:
     for match in TOKEN.finditer(text):
         label = match.group()
         key = strip_accents(label.lower())
-        if not is_candidate(key):
+        if not is_candidate(key) or text[match.start() - 1 : match.start()] == "@":
             continue
         found.append((key, label, is_technical(label, starts_sentence(text, match.start()))))
     return found
 
 
 def is_candidate(key: str) -> bool:
-    if key in STOPWORDS or not any(char.isalpha() for char in key):
+    if key in STOPWORDS or TIME_OF_DAY.fullmatch(key) or not any(char.isalpha() for char in key):
         return False
     return len(key) > 1 or key in SINGLE_LETTER_TERMS
 
