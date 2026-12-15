@@ -2,7 +2,7 @@
 
 ## Status
 Substituído. O uso passou para a extensão ([ADR 006](006-extensao-sem-docker.md)) e a tela web para o
-atalhos de `launchers/` ([ADR 007](007-tela-web-fora-da-extensao.md)). O desenvolvimento e os testes passaram a
+os atalhos de `launchers/` ([ADR 007](007-tela-web-fora-da-extensao.md)). O desenvolvimento e os testes passaram a
 rodar com o uv, direto na máquina, e os arquivos do Docker saíram do projeto.
 
 ## Contexto

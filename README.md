@@ -11,7 +11,7 @@
 ![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-extensão-D97757)
 ![MCP](https://img.shields.io/badge/MCP-server-181717)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.167-009688?logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-Astral-DE5FE9)
 
@@ -22,7 +22,7 @@
 [API](#-explorando-a-api) ·
 [Desenvolvimento](#️-desenvolvimento)
 
-<img src="docs/images/jobs.png" alt="Tela de vagas do Tailored: lista de vagas com a nota de cada uma, a fita métrica com a nota de 35, os termos que o currículo já tem e os que faltam, e o bloco para pedir a adaptação ao Claude" width="860">
+<img src="docs/images/jobs.png" alt="Tela de vagas do Tailored: lista de vagas com a nota de cada uma, a fita métrica com a nota de 53, os termos que o currículo já tem e os que faltam, e o bloco para pedir a adaptação ao Claude" width="860">
 
 </div>
 
@@ -121,9 +121,10 @@ git clone https://github.com/takezo-code/tailored.git
 | macOS | `launchers/macos/Tailored.command` | Dois cliques (na primeira vez: botão direito → Abrir) |
 | Linux | `launchers/linux/tailored.sh` | `./launchers/linux/tailored.sh` |
 
-A tela abre em **http://localhost:8000**, na página **Conectar ao Claude**, que mostra o que já está pronto e o passo a passo da extensão. Na
-primeira vez, o atalho instala o [uv](https://docs.astral.sh/uv/) e baixa o Python (alguns
-minutos). Para encerrar, feche a janela do terminal.
+A tela abre em **http://localhost:8000**, na página **Conectar ao Claude**, que mostra o que já
+está pronto e o passo a passo da extensão. Na primeira vez, o atalho instala o
+[uv](https://docs.astral.sh/uv/) e baixa o Python (alguns minutos). Para encerrar, feche a janela
+do terminal.
 
 **3. Conecte ao Claude Desktop.** Na tela **Conectar ao Claude**, baixe a extensão
 (`tailored.mcpb`). No Claude Desktop, vá em **Configurações** (`Ctrl + ,`) → **Extensões** →
@@ -172,7 +173,7 @@ uv sync --extra dev        # dependências de desenvolvimento
 uv run tailored-app        # abre a tela (o mesmo que os atalhos fazem)
 uv run ruff check .        # lint
 uv run mypy                # tipagem estrita
-uv run pytest              # 55 testes
+uv run pytest              # 58 testes
 uv run python -m tailored.extension dist/tailored.mcpb   # gera a extensão
 ```
 
