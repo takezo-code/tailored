@@ -202,6 +202,6 @@ Os testes rodam no GitHub Actions a cada push. As decisões de arquitetura estã
   <img src="docs/images/takezo-code.png" alt="takezo-code" width="220">
 </picture>
 
-Feito por **Gabriel Ribeiro** como parte de um portfólio de projetos backend.
+Feito por **Thales Ribeiro** como parte de um portfólio de projetos backend.
 
 [![GitHub](https://img.shields.io/badge/GitHub-takezo--code-181717?logo=github)](https://github.com/takezo-code)
