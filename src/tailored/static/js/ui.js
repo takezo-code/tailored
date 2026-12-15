@@ -60,7 +60,7 @@ export function errorMessage(error) {
     return 'Não foi possível falar com o servidor. Confira se o app está rodando e tente de novo.';
 }
 
-export function fieldError(name) {
+function fieldError(name) {
     return h('small', { class: 'field-error', 'data-error-for': name });
 }
 

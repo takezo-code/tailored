@@ -623,33 +623,6 @@ input[type="radio"] {
     margin-top: 1rem;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: 0.8rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid var(--line);
-    white-space: nowrap;
-    vertical-align: middle;
-}
-
-th {
-    font-size: 0.8rem;
-    color: var(--muted);
-}
-
-td.wrap {
-    white-space: normal;
-}
-
-tbody tr:last-child td {
-    border-bottom: 0;
-}
-
 .row-actions {
     display: flex;
     gap: 0.5rem;
@@ -744,18 +717,6 @@ tbody tr:last-child td {
 
 .steps .step-note {
     margin-top: 1rem;
-}
-
-.steps h2 {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-}
-
-.steps li.done::before {
-    content: "✓";
-    background: var(--green-wash);
-    color: var(--green);
 }
 
 .builder {
