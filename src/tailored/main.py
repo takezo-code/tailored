@@ -20,7 +20,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 def create_app() -> FastAPI:
     app = FastAPI(
         title="Tailored API",
-        version="0.3.0",
+        version="0.3.1",
         description="Adapta um currículo para uma vaga e gera um PDF pronto para ATS.",
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
