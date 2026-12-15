@@ -56,8 +56,8 @@ uma vaga.
  ────────────────                     ──────────────                      ────
  1. Currículo salvo   ──┐
  2. Vaga cadastrada   ──┼──►  "Abrir no Claude"  ──►  lê, reescreve  ──►  PDF na pasta
-    nota: 65/100        │     (pedido já escrito)     e gera o PDF        Downloads
-                        └──────────────────────────── nota: 65 → 84 ◄──
+    nota: 54/100        │     (pedido já escrito)     e gera o PDF        Downloads
+                        └──────────────────────────── nota: 54 → 81 ◄──
 ```
 
 1. Você preenche o currículo **uma vez** e cadastra as vagas que te interessam (texto ou print).
@@ -81,14 +81,17 @@ partir do seu PDF antigo ou perguntar a nota de uma vaga. As ferramentas que o C
 
 ## 🖼️ Telas
 
-
 | Conectar ao Claude | Currículo base |
 |---|---|
-| <img src="docs/images/resume.png" alt="Formulário do currículo base com o painel para importar um PDF e a prévia do currículo ao lado, atualizando enquanto a pessoa digita" width="420"> | <img src="docs/images/connect.png" alt="Passo a passo para instalar a extensão do Tailored no Claude Desktop" width="420"> |
+| <img src="docs/images/connect.png" alt="Passo a passo para instalar a extensão do Tailored no Claude Desktop" width="420"> | <img src="docs/images/resume.png" alt="Formulário do currículo base com o painel para importar um PDF e a prévia do currículo ao lado, atualizando enquanto a pessoa digita" width="420"> |
 
-| PDF gerado (em inglês) |
+| Vagas | Currículos gerados |
+|---|---|
+| <img src="docs/images/jobs.png" alt="Lista de vagas com a nota de cada uma, os termos da vaga que estão e que faltam no currículo e o botão para pedir a adaptação ao Claude" width="420"> | <img src="docs/images/generated.png" alt="Currículo gerado com a fita métrica mostrando a nota subindo de 54 para 81 e os termos que ainda faltam" width="420"> |
+
+| PDF gerado |
 |---|
-| <img src="docs/images/generated-pdf.png" alt="Currículo em PDF de uma coluna, com nome, contato, resumo, experiência, formação, habilidades e idiomas" width="640"> |
+| <img src="docs/images/generated-pdf.png" alt="Currículo adaptado em PDF de uma coluna, em português, com nome, contato, resumo, experiência, formação, habilidades e idiomas" width="420"> |
 
 ---
 
